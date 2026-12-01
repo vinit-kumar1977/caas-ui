@@ -1,10 +1,7 @@
 import { getFreshAccessToken, silentRefresh } from '@/lib/tokenManager';
 import axios from 'axios';
 
-let BASE_URL = import.meta.env.VITE_DEV_AUTH_BASE_URL
-if (import.meta.env.VITE_APP_DEV === 'development'){
-  BASE_URL = import.meta.env.VITE_AUTH_BASE_URL
-}
+let BASE_URL = import.meta.env.VITE_API_BASE_URL
 
 const api = axios.create({
   baseURL: BASE_URL+'/api/v1', 

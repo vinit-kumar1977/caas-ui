@@ -1,9 +1,6 @@
 import { io } from "socket.io-client";
 
-let SOCKET_URL = import.meta.env.VITE_DEV_AUTH_BASE_URL
-if (import.meta.env.VITE_APP_DEV === 'development') {
-  SOCKET_URL = import.meta.env.VITE_AUTH_BASE_URL
-}
+let SOCKET_URL = import.meta.env.VITE_API_BASE_URL
 
 // Token is read at connect time, not import time: on the login page there is
 // no token yet, and a value captured at module load would stay null forever.
