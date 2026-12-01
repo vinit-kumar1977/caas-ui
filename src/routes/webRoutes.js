@@ -1,0 +1,15 @@
+export const LOGIN = "/auth/login";
+export const HOME = "/";
+export const DASHBOARD = "/dashboard";
+export const PRODUCTS = "/products";
+export const TENANTS = "/tenants";
+export const ROLE = "/roles";
+export const LIVE_TRAKING = '/live-tracking'
+export const HISTORY_PLAYBACK = 'history-playback'
+export const HISTORY = 'histories'
+export const FORGOT_PASSWORD = "/forgot-password";
+export const RESET_PASSWORD = "/reset-password";
+export const ACTIVITY_LOGS = "/activity-logs";
+export const LOGIN_ACTIVITIES = "/login-activities";
+export const EMAIL_TEMPLATES = "/email-templates";
+export const EMAIL_CONFIGURATIONS = "/email-configurations";

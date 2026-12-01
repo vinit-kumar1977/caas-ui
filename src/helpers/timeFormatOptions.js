@@ -1,0 +1,16 @@
+export const timeFormatOptions = [
+  { label: "h:mm a", value: "h:mm a" },
+  { label: "h:mm:ss a", value: "h:mm:ss a" },
+  { label: "hh.mm a", value: "hh.mm a" },
+  { label: "hh:mm a", value: "hh:mm a" },
+  { label: "hh:mm:ss a", value: "hh:mm:ss a" },
+  { label: "hh:mm:ss.SSS a", value: "hh:mm:ss.SSS a" },
+  { label: "HH.mm", value: "HH.mm" },
+  { label: "HH.mm.ss", value: "HH.mm.ss" },
+  { label: "HH:mm", value: "HH:mm" },
+  { label: "HH:mm:ss", value: "HH:mm:ss" },
+  { label: "HH:mm:ss.SSS", value: "HH:mm:ss.SSS" },
+  { label: "HH:mm xxx", value: "HH:mm xxx" },
+  { label: "HHmm", value: "HHmm" },
+  { label: "H:mm", value: "H:mm" },
+]

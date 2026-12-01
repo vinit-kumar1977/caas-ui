@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --primary: #6a00e4;
+    --primary-foreground: #ffffff;
+
+    --background: color-mix(in srgb, var(--primary) 4%, #ffffff); 
+    
+    --foreground: #09090b;
+
+    --card: #ffffff;
+    --card-foreground: #09090b;
+    
+    --popover: #ffffff;
+    --popover-foreground: #09090b;
+
+    --secondary: color-mix(in srgb, var(--primary) 8%, #ffffff);
+    --secondary-foreground: #18181b;
+    
+    --muted: color-mix(in srgb, var(--primary) 6%, #ffffff); 
+    --muted-foreground: #71717a; 
+    
+    --accent: color-mix(in srgb, var(--primary) 10%, #ffffff); 
+    --accent-foreground: #18181b;
+    
+    --destructive: #ef4444;
+    --destructive-foreground: #fafafa;
+
+    --border: color-mix(in srgb, var(--primary) 15%, #ffffff);
+    --input: #e4e4e7;
+    --ring: var(--primary); 
+    
+    --base-font-size: 16px;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --primary: #a78bfa; 
+    --primary-foreground: #09090b;
+    
+    --background: color-mix(in srgb, var(--primary) 4%, #09090b); 
+    
+    --foreground: #fafafa;
+
+    --card: #111113;
+    --card-foreground: #fafafa;
+    
+    --popover: #111113;
+    --popover-foreground: #fafafa;
+    
+    --secondary: color-mix(in srgb, var(--primary) 15%, #09090b);
+    --secondary-foreground: #fafafa;
+    
+    --muted: #27272a;
+    --muted-foreground: #a1a1aa;
+    
+    --accent: color-mix(in srgb, var(--primary) 20%, #09090b);
+    --accent-foreground: #fafafa;
+    
+    --destructive: #7f1d1d;
+    --destructive-foreground: #fafafa;
+
+    --border: #27272a;
+    --input: #27272a;
+    --ring: var(--primary);
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    font-size: var(--base-font-size); 
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    @apply antialiased transition-colors duration-300;
+  }
+}
+
+
+.css-1014916-MuiPickersInputBase-root-MuiPickersOutlinedInput-root {
+    font-family: "Roboto","Helvetica","Arial",sans-serif;
+    font-weight: 400;
+    font-size: 14px !important;
+    line-height: 1.5;
+    letter-spacing: 0.00938em;
+    color: rgba(0, 0, 0, 0.87);
+    cursor: text;
+    padding: 0;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-pack: start;
+    -ms-flex-pack: start;
+    -webkit-justify-content: flex-start;
+    justify-content: flex-start;
+    -webkit-align-items: center;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    position: relative;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border-radius: 8px !important;
+    height: 32px !important;
+    
+}
+.leaflet-popup-content{
+  width: 170px !important;
+}
+.leaflet-popup-content-wrapper{
+  border-radius: 0px !important;
+}
+.leaflet-popup-content{
+  margin: 6px 5px 10px 5px !important;
+}
+.leaflet-container a.leaflet-popup-close-button {
+    position: absolute !important;
+    top: -8px !important;
+    right: -4px !important;
+    width: 20px !important;
+    height: 20px !important;
+    font: 11px / 24px Tahoma, Verdana, sans-serif !important;
+    color: red !important;
+}
