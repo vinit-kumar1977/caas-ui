@@ -10,15 +10,22 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      "@app": path.resolve(__dirname, "src/app"),
+      "@core": path.resolve(__dirname, "src/core"),
+      "@shared": path.resolve(__dirname, "src/shared"),
+      "@features": path.resolve(__dirname, "src/features"),
+      "@assets": path.resolve(__dirname, "src/assets"),
+      "@types": path.resolve(__dirname, "src/types"),
     },
   },
   server: {
-    proxy: {
-      "/api": {
-        target: "https://live-tracking.endureva.in",
-        changeOrigin: true,
-        secure: true,
-      },
-    },
+    host: "0.0.0.0",
+    port: 5173,
+    strictPort: false,
+  },
+  build: {
+    target: "es2022",
+    sourcemap: false,
+    chunkSizeWarningLimit: 1000,
   },
 })
