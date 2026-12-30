@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --primary: #6a00e4;
+    --primary: #28272a;
     --primary-foreground: #ffffff;
 
     --background: color-mix(in srgb, var(--primary) 4%, #ffffff); 
