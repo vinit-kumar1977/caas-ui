@@ -1,8 +1,8 @@
 import DynamicForm from '@/components/common/DynamicForm';
 import Offcanvas from '@/components/common/Offcanvas';
 import { useFetch, useUpdate } from '@/hooks/api';
-import tenantSettingFormFields from '@/config/formFields/core/tenantSettingFormFields';
-import tenantSettingSchemas from '@/config/schemas/core/tenantSettingSchemas';
+import tenantSettingFormFields from '@/config/formFields/tenantSettingFormFields';
+import tenantSettingSchemas from '@/config/schemas/tenantSettingSchemas';
 import { useMemo } from 'react';
 
 const TenantSetting = ({ isOpen, onClose, data }) => {

@@ -4,7 +4,7 @@ import DataTable from '@/components/common/DataTable';
 import { useListQuery } from '@/hooks/filter/useListQuery';
 import SearchWithDropdown from '@/components/common/SearchWithDropdown';
 import ClearFiltersButton from '@/components/common/ClearFiltersButton';
-import { getEmailTemplateColumns } from '@/config/columns/emailTemplateColumns';
+// import { getEmailTemplateColumns } from '@/config/columns/emailTemplateColumns';
 import { useCommon } from '@/context/CommonContext';
 import { HOME, EMAIL_TEMPLATES } from '@/routes/webRoutes';
 import ActionButton from '@/components/common/ActionButton';
@@ -120,7 +120,7 @@ const EmailTemplates = () => {
 
   const isDeleteModalOpen = modalState.isOpen && modalState.type === 'DELETE_EMAIL_TEMPLATE';
 
-  const templateColumns = getEmailTemplateColumns(handleAction, { canPerformOnRecord });
+  // const templateColumns = getEmailTemplateColumns(handleAction, { canPerformOnRecord });
 
   if (outlet) return outlet;
 
@@ -157,7 +157,7 @@ const EmailTemplates = () => {
 
       <div>
         <DataTable
-          columns={templateColumns}
+          columns={[]}
           data={templateData}
           meta={meta}
           isLoading={isTableLoading || isDeleting || isGlobalLoading}

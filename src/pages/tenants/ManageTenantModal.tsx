@@ -4,8 +4,8 @@ import { useCommon } from '@/context/CommonContext';
 import { useCreate, useUpdate, useFetch } from '@/hooks/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSelectOptions } from '@/hooks/useInfiniteOptions/useSelectOptions';
-import { tenantSchemas } from '@/config/schemas/core/tenantSchemas';
-import { tenantFormFields } from '@/config/formFields/core/tenantFormFields';
+import { tenantSchemas } from '@/config/schemas/tenantSchemas';
+import { tenantFormFields } from '@/config/formFields/tenantFormFields';
 import Offcanvas from '@/components/common/Offcanvas';
 
 const ManageTenantModal = () => {

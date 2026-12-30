@@ -21,7 +21,7 @@ import ManageRolePermissionsModal from './components/ManageRolePermissionsModal'
 import { useAccess } from '@/hooks/useAccess';
 import ColumnVisibilitySelector from '@/components/common/ColumnVisibilitySelector';
 import { useTableColumns } from '@/hooks/useTableColumns';
-import { roleColumns } from '@/config/columns/access-management/roleColumns';
+import { roleColumns } from '@/config/columns/roleColumns';
 import RoleDetails from './RoleDetails';
 
 const ROLE_LOCKED_COLUMNS = ['actions']; 

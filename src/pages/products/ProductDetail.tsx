@@ -4,7 +4,7 @@ import {
     TextareaField,
     RadioField,
 } from "@/components/common/ReadOnlyFields";
-import { productFormFields } from "@/config/formFields/core/productFormFields";
+import { productFormFields } from "@/config/formFields/productFormFields";
 import { useFetch } from "@/hooks/api";
 
 const ProductDetail = ({ isOpen, onClose, id }) => {

@@ -5,8 +5,8 @@ import { useCreate, useUpdate, useFetch } from '@/hooks/api';
 import { useQueryClient } from '@tanstack/react-query';
 import useCustomFormFields from '@/hooks/useCustomFormFields';
 import Offcanvas from '@/components/common/Offcanvas';
-import { roleFormFields } from '@/config/formFields/access-management/roleFormFields';
-import roleSchemas from '@/config/schemas/access-management/roleSchemas';
+import { roleFormFields } from '@/config/formFields/roleFormFields';
+import roleSchemas from '@/config/schemas/roleSchemas';
 
 const ManageRoleModal = () => {
   const queryClient = useQueryClient();

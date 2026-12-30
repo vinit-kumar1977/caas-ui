@@ -16,7 +16,7 @@ import { usePagination } from '@/hooks/pagination/usePagination';
 import ImportButton from '@/components/common/ImportButton';
 import PasswordManagement from './TenantPassword';
 import TenantDetail from './TenantDetail';
-import { tenantColumns } from '@/config/columns/core/tenantColumns';
+import { tenantColumns } from '@/config/columns/tenantColumns';
 import TenantSetting from './TenantSetting';
 // import HelpPdfButton from '@/components/helpGuide/HelpPdfButton';
 import { useAccess } from '@/hooks/useAccess';

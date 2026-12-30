@@ -5,7 +5,7 @@ import { ProjectProgressBar } from "@/components/common/ProjectProgressBar";
 import CopyData from "@/components/common/CopyData";
 import ActionColumn from "@/components/common/ActionColumn";
 import StatusBadge from "@/components/common/StatusBadge";
-import { projectPriorityOptions, projectStatusOptions } from "@/config/formFields/project-management/projectFormFields";
+import { projectPriorityOptions, projectStatusOptions } from "@/config/formFields/projectFormFields";
 const PRIORITY_LABELS = {
   low: "Low",
   medium: "Medium",

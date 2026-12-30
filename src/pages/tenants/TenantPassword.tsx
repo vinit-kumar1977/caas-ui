@@ -1,6 +1,6 @@
 import DynamicForm from '@/components/common/DynamicForm';
-import tenantPasswordSchemas from '@/config/schemas/core/tenantPasswordSchemas';
-import { tenantPasswordFormFields } from '@/config/formFields/core/tenantPasswordFormFields';
+import tenantPasswordSchemas from '@/config/schemas/tenantPasswordSchemas';
+import { tenantPasswordFormFields } from '@/config/formFields/tenantPasswordFormFields';
 import Offcanvas from '@/components/common/Offcanvas';
 import { useCreate } from '@/hooks/api';
 

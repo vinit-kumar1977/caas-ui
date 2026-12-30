@@ -1,11 +1,11 @@
  
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import DynamicForm from '@/components/common/DynamicForm';
 import { useCommon } from '@/context/CommonContext';
 import { useCreate, useUpdate, useFetch } from '@/hooks/api';
 import { useQueryClient } from '@tanstack/react-query';
-import { productFormFields } from '@/config/formFields/core/productFormFields';
-import { productSchemas } from '@/config/schemas/core/productSchemas';
+import { productFormFields } from '@/config/formFields/productFormFields';
+import { productSchemas } from '@/config/schemas/productSchemas';
 import Offcanvas from '@/components/common/Offcanvas';
  
 const ProductsModal = () => {

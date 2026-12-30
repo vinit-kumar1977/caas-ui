@@ -3,7 +3,7 @@ import React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AUTH_BASE_URL } from "@/lib/utils";
 import ActionColumn from "@/components/common/ActionColumn";
-import { companyStatusOptions, companyTypeOptions } from "@/config/formFields/access-management/companyFormFields";
+import { companyStatusOptions, companyTypeOptions } from "@/config/formFields/companyFormFields";
 import CopyData from "@/components/common/CopyData";
 import TimeStampColumn from "@/components/common/TimeStampColumn";
 import StatusBadge from "@/components/common/StatusBadge";

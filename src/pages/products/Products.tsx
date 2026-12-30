@@ -15,7 +15,7 @@ import { useListQuery } from "@/hooks/filter/useListQuery";
 import SearchWithDropdown from "@/components/common/SearchWithDropdown";
 import ClearFiltersButton from "@/components/common/ClearFiltersButton";
 import ProductDetail from "./ProductDetail";
-import { productColumns } from "@/config/columns/core/productColumns";
+import { productColumns } from "@/config/columns/productColumns";
 // import HelpPdfButton from '@/components/helpGuide/HelpPdfButton';
 import { useAccess } from "@/hooks/useAccess";
 
@@ -187,7 +187,7 @@ const Products = () => {
         onClick={() => openModal('PRODUCT')}
         className="md:hidden fixed bottom-6 right-6 w-14 h-14 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.3)] z-50 active:scale-90 transition-transform"
       >
-        <Plus size={24} strokeWidth={2.5} />
+        <Plus size={24} strokeWidth={2.5} />  
       </button>
 
     </div>

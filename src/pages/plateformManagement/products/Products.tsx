@@ -13,7 +13,7 @@ import { useFetch, useDelete } from '@/hooks/api';
 import { useOutlet } from 'react-router-dom';
 import { usePagination } from '@/hooks/pagination/usePagination';
 import ImportButton from '@/components/common/ImportButton';
-import { tenantColumns } from '@/config/columns/core/tenantColumns';
+import { tenantColumns } from '@/config/columns/tenantColumns';
 // import HelpPdfButton from '@/components/helpGuide/HelpPdfButton';
 import { useAccess } from '@/hooks/useAccess';
 import ActionButton from '@/components/common/ActionButton';

@@ -1,6 +1,6 @@
 import Offcanvas from "@/components/common/Offcanvas";
 import {TextField} from "@/components/common/ReadOnlyFields";
-import { roleFormFields } from "@/config/formFields/access-management/roleFormFields";
+import { roleFormFields } from "@/config/formFields/roleFormFields";
 import { useFetch } from "@/hooks/api";
 
 const RoleDetails = ({ isOpen, onClose, id }) => {

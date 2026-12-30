@@ -8,7 +8,7 @@ import {
     CheckboxField,
     RadioField,
 } from "@/components/common/ReadOnlyFields";
-import { tenantFormFields } from "@/config/formFields/core/tenantFormFields";
+import { tenantFormFields } from "@/config/formFields/tenantFormFields";
 import { useFetch } from "@/hooks/api";
 
 const TenantDetail = ({ isOpen, onClose, id }) => {

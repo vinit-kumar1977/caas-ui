@@ -1,24 +1,23 @@
 import Readmore from "@/components/common/Readmore";
 import React from "react";
-import { Edit, Trash2, Eye } from "lucide-react";
+import { Edit, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { StatusCell } from "@/components/common/StatusCell";
-import CopyData from "@/components/common/CopyData";
 
 export const DynamicEmailStatus = {
   ACTIVE: "active",
   INACTIVE: "inactive",
 };
 
-export const getEmailTemplateColumns = (onAction, { canPerformOnRecord } = {}) => [
+export const emailTemplateColumns = (onAction, { canPerformOnRecord }) => [
   {
     id: "actions",
     header: "Actions",
     enableSorting: false,
     cell: ({ row }) => {
-      const canEditRecord = canPerformOnRecord ? canPerformOnRecord('email-templates', 'update', row.original) : true;
-      const canDeleteRecord = canPerformOnRecord ? canPerformOnRecord('email-templates', 'delete', row.original) : true;
+      const canEditRecord = canPerformOnRecord ? canPerformOnRecord('dynamic-email', 'update', row.original) : true;
+      const canDeleteRecord = canPerformOnRecord ? canPerformOnRecord('dynamic-email', 'delete', row.original) : true;
 
       return (
         <div className="flex items-center gap-1">
@@ -37,15 +36,6 @@ export const getEmailTemplateColumns = (onAction, { canPerformOnRecord } = {}) =
               View Only
             </span>
           )}
-
-                    <Button
-            size="icon"
-                      className="h-6 w-6 bg-blue-600 hover:bg-blue-700 text-white rounded-md"
-            onClick={() => onAction("preview", row.original)}
-            title="Preview"
-          >
-                                   <Eye className="h-3.5 w-3.5 text-white" />
-          </Button>
 
           {canDeleteRecord && (
             <Button
@@ -67,11 +57,7 @@ export const getEmailTemplateColumns = (onAction, { canPerformOnRecord } = {}) =
     header: "Template Name",
     filterFn: true,
     cell: ({ row }) => (
-      <CopyData text={row.original.name}>
-        <span className="text-muted-foreground font-medium">
-          {row.original.name || "-"}
-        </span>
-      </CopyData>
+      <span className="font-semibold text-foreground">{row.original.name}</span>
     ),
   },
   {
@@ -79,25 +65,15 @@ export const getEmailTemplateColumns = (onAction, { canPerformOnRecord } = {}) =
     header: "Template Key",
     filterFn: true,
     cell: ({ row }) => (
-      <CopyData text={row.original.templateKey}>
-        <span className="text-muted-foreground font-medium">
-          {row.original.templateKey || "-"}
-        </span>
-      </CopyData>
+      <span className="text-muted-foreground font-mono text-xs">
+        {row.original.templateKey || "-"}
+      </span>
     ),
   },
   {
     accessorKey: "templateType",
     header: "Type",
     enableSorting: false,
-    filterFn: true,
-    meta: {
-      fieldType: "select",
-      filterOptions: [
-        { label: "Master", value: "master" },
-        { label: "Tenant", value: "tenant" },
-      ],
-    },
     cell: ({ row }) => {
       const type = row.original.tenantId ? "tenant" : "master";
       const colorClass =
@@ -119,7 +95,6 @@ export const getEmailTemplateColumns = (onAction, { canPerformOnRecord } = {}) =
     accessorKey: "subject",
     header: "Subject",
     enableSorting: false,
-    filterFn: true,
     cell: ({ row }) => (
       <Readmore text={row.original.subject} maxWidth={320} className="text-muted-foreground" />
     ),
@@ -128,14 +103,6 @@ export const getEmailTemplateColumns = (onAction, { canPerformOnRecord } = {}) =
     accessorKey: "isDefault",
     header: "Is Default",
     enableSorting: false,
-    filterFn: true,
-    meta: {
-      fieldType: "select",
-      filterOptions: [
-        { label: "Yes", value: "true" },
-        { label: "No", value: "false" },
-      ],
-    },
     cell: ({ row }) =>
       row.original.isDefault ? (
         <Badge
@@ -152,6 +119,6 @@ export const getEmailTemplateColumns = (onAction, { canPerformOnRecord } = {}) =
     statusEnum: DynamicEmailStatus,
     useToggle: true,
     canPerformOnRecord,
-    moduleName: "email-templates",
+    moduleName: "dynamic-email", 
   }),
 ];

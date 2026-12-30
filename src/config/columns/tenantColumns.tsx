@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import {ChevronDown} from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { tenantStatusOptions } from "@/config/formFields/core/tenantFormFields";
+import { tenantStatusOptions } from "@/config/formFields/tenantFormFields";
 import StatusBadge from "@/components/common/StatusBadge";
 import CopyData from "@/components/common/CopyData";
 import ActionColumn from "@/components/common/ActionColumn";
