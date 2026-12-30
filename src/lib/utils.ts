@@ -1,0 +1,12 @@
+import { clsx } from "clsx";
+import { twMerge } from "tailwind-merge"
+
+export function cn(...inputs) {
+  return twMerge(clsx(inputs));
+}
+export const AUTH_BASE_URL = () => {
+  let BASE_URL = import.meta.env.VITE_API_BASE_URL;
+  return BASE_URL;
+};
+
+
