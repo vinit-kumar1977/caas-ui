@@ -5,32 +5,32 @@
 @layer base {
   :root {
     --primary: #28272a;
-    --primary-foreground: #ffffff;
+    --primary-foreground: #fafafa;
 
-    --background: color-mix(in srgb, var(--primary) 4%, #ffffff); 
+    --background: #f8fafc;
     
-    --foreground: #09090b;
+    --foreground: #252a34;
 
     --card: #ffffff;
-    --card-foreground: #09090b;
+    --card-foreground: #252a34;
     
     --popover: #ffffff;
-    --popover-foreground: #09090b;
+    --popover-foreground: #252a34;
 
-    --secondary: color-mix(in srgb, var(--primary) 8%, #ffffff);
-    --secondary-foreground: #18181b;
+    --secondary: #eef2f7;
+    --secondary-foreground: #343b48;
     
-    --muted: color-mix(in srgb, var(--primary) 6%, #ffffff); 
-    --muted-foreground: #71717a; 
+    --muted: #f1f4f8;
+    --muted-foreground: #687382;
     
-    --accent: color-mix(in srgb, var(--primary) 10%, #ffffff); 
-    --accent-foreground: #18181b;
+    --accent: #e7edf5;
+    --accent-foreground: #343b48;
     
     --destructive: #ef4444;
     --destructive-foreground: #fafafa;
 
-    --border: color-mix(in srgb, var(--primary) 15%, #ffffff);
-    --input: #e4e4e7;
+    --border: #dbe2ec;
+    --input: #edf1f6;
     --ring: var(--primary); 
     
     --base-font-size: 16px;
@@ -39,33 +39,32 @@
 
   .dark {
     color-scheme: dark;
-    --primary: #a78bfa; 
-    --primary-foreground: #09090b;
-    
-    --background: color-mix(in srgb, var(--primary) 4%, #09090b); 
-    
-    --foreground: #fafafa;
+    --primary: #82aaff;
+    --primary-foreground: #10141d;
 
-    --card: #111113;
-    --card-foreground: #fafafa;
-    
-    --popover: #111113;
-    --popover-foreground: #fafafa;
-    
-    --secondary: color-mix(in srgb, var(--primary) 15%, #09090b);
-    --secondary-foreground: #fafafa;
-    
-    --muted: #27272a;
-    --muted-foreground: #a1a1aa;
-    
-    --accent: color-mix(in srgb, var(--primary) 20%, #09090b);
-    --accent-foreground: #fafafa;
-    
-    --destructive: #7f1d1d;
-    --destructive-foreground: #fafafa;
+    --background: #15171d;
+    --foreground: #e5e7eb;
 
-    --border: #27272a;
-    --input: #27272a;
+    --card: #1d2027;
+    --card-foreground: #e5e7eb;
+
+    --popover: #23262d;
+    --popover-foreground: #e5e7eb;
+
+    --secondary: #282c34;
+    --secondary-foreground: #e5e7eb;
+
+    --muted: #30353f;
+    --muted-foreground: #adb4c0;
+
+    --accent: #303948;
+    --accent-foreground: #e5e7eb;
+
+    --destructive: #a83d49;
+    --destructive-foreground: #fff4f5;
+
+    --border: #3b414d;
+    --input: #30353f;
     --ring: var(--primary);
   }
 }
@@ -82,6 +81,148 @@
     color: var(--foreground);
     @apply antialiased transition-colors duration-300;
   }
+}
+
+/*
+ * Legacy components use Tailwind's neutral palette directly. Normalize those
+ * neutrals to the semantic theme inside the application shell so that every
+ * surface, text tone, and border follows the active theme.
+ */
+.dark .app-shell [class~="bg-white"],
+.dark .app-shell [class*="bg-white/"] {
+  background-color: var(--card);
+}
+
+.dark .app-shell [class~="bg-slate-50"],
+.dark .app-shell [class~="bg-slate-100"],
+.dark .app-shell [class~="bg-gray-50"],
+.dark .app-shell [class~="bg-gray-100"],
+.dark .app-shell [class*="bg-slate-50/"],
+.dark .app-shell [class*="bg-slate-100/"],
+.dark .app-shell [class*="bg-gray-50/"],
+.dark .app-shell [class*="bg-gray-100/"] {
+  background-color: var(--secondary);
+}
+
+.dark .app-shell [class~="bg-slate-200"],
+.dark .app-shell [class~="bg-slate-300"],
+.dark .app-shell [class~="bg-gray-200"],
+.dark .app-shell [class~="bg-gray-300"],
+.dark .app-shell [class*="bg-slate-200/"],
+.dark .app-shell [class*="bg-slate-300/"],
+.dark .app-shell [class*="bg-gray-200/"],
+.dark .app-shell [class*="bg-gray-300/"] {
+  background-color: var(--muted);
+}
+
+.dark .app-shell [class~="text-slate-400"],
+.dark .app-shell [class~="text-slate-500"],
+.dark .app-shell [class~="text-slate-600"],
+.dark .app-shell [class~="text-gray-400"],
+.dark .app-shell [class~="text-gray-500"],
+.dark .app-shell [class~="text-gray-600"],
+.dark .app-shell [class*="text-slate-400/"],
+.dark .app-shell [class*="text-slate-500/"],
+.dark .app-shell [class*="text-slate-600/"],
+.dark .app-shell [class*="text-gray-400/"],
+.dark .app-shell [class*="text-gray-500/"],
+.dark .app-shell [class*="text-gray-600/"] {
+  color: var(--muted-foreground);
+}
+
+.dark .app-shell [class~="text-slate-700"],
+.dark .app-shell [class~="text-slate-800"],
+.dark .app-shell [class~="text-slate-900"],
+.dark .app-shell [class~="text-gray-700"],
+.dark .app-shell [class~="text-gray-800"],
+.dark .app-shell [class~="text-gray-900"],
+.dark .app-shell [class*="text-slate-700/"],
+.dark .app-shell [class*="text-slate-800/"],
+.dark .app-shell [class*="text-slate-900/"],
+.dark .app-shell [class*="text-gray-700/"],
+.dark .app-shell [class*="text-gray-800/"],
+.dark .app-shell [class*="text-gray-900/"] {
+  color: var(--foreground);
+}
+
+.dark .app-shell [class~="border-slate-100"],
+.dark .app-shell [class~="border-slate-200"],
+.dark .app-shell [class~="border-slate-300"],
+.dark .app-shell [class~="border-gray-100"],
+.dark .app-shell [class~="border-gray-200"],
+.dark .app-shell [class~="border-gray-300"],
+.dark .app-shell [class*="border-slate-100/"],
+.dark .app-shell [class*="border-slate-200/"],
+.dark .app-shell [class*="border-slate-300/"],
+.dark .app-shell [class*="border-gray-100/"],
+.dark .app-shell [class*="border-gray-200/"],
+.dark .app-shell [class*="border-gray-300/"] {
+  border-color: var(--border);
+}
+
+.dark .app-shell [class~="hover:bg-slate-50"]:hover,
+.dark .app-shell [class~="hover:bg-slate-100"]:hover,
+.dark .app-shell [class~="hover:bg-gray-50"]:hover,
+.dark .app-shell [class~="hover:bg-gray-100"]:hover {
+  background-color: var(--secondary);
+}
+
+.dark .app-shell [class~="hover:bg-slate-200"]:hover,
+.dark .app-shell [class~="hover:bg-slate-300"]:hover,
+.dark .app-shell [class~="hover:bg-gray-200"]:hover,
+.dark .app-shell [class~="hover:bg-gray-300"]:hover {
+  background-color: var(--muted);
+}
+
+.dark .app-shell [class~="hover:text-slate-700"]:hover,
+.dark .app-shell [class~="hover:text-slate-800"]:hover,
+.dark .app-shell [class~="hover:text-slate-900"]:hover,
+.dark .app-shell [class~="hover:text-gray-700"]:hover,
+.dark .app-shell [class~="hover:text-gray-800"]:hover,
+.dark .app-shell [class~="hover:text-gray-900"]:hover {
+  color: var(--foreground);
+}
+
+.dark .app-shell [class~="bg-[#eef1f6]"],
+.dark .app-shell [class~="bg-[#f5f7fb]"],
+.dark .app-shell [class~="bg-[#f9fafc]"] {
+  background-color: var(--secondary);
+}
+
+.dark .app-shell [class~="bg-[#e8eafc]"] {
+  background-color: color-mix(in srgb, var(--primary) 16%, var(--card));
+}
+
+.dark .app-shell [class~="text-[#17202e]"] {
+  color: var(--foreground);
+}
+
+.dark .app-shell [class~="border-[#e3e8f0]"] {
+  border-color: var(--border);
+}
+
+.dark .app-shell [class~="hover:bg-[#f5f7fb]"]:hover,
+.dark .app-shell [class~="hover:bg-slate-50"]:hover {
+  background-color: var(--secondary);
+}
+
+.dark .app-shell [class~="hover:bg-[#e8eafc]"]:hover {
+  background-color: color-mix(in srgb, var(--primary) 16%, var(--card));
+}
+
+.dark .auth-layout [class~="bg-white"] {
+  background-color: #ffffff;
+}
+
+.dark .MuiOutlinedInput-root,
+.dark .MuiPickersOutlinedInput-root,
+.dark .MuiInputBase-root {
+  color: var(--foreground);
+}
+
+.dark .MuiOutlinedInput-notchedOutline,
+.dark .MuiPickersOutlinedInput-notchedOutline {
+  border-color: var(--border);
 }
 
 

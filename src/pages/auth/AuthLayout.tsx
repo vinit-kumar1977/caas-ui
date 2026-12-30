@@ -17,7 +17,7 @@ const staggerContainer = {
 
 export default function AuthLayout({ title, subtitle, children }) {
   return (
-    <div className="min-h-screen w-full flex bg-background text-foreground">
+    <div className="auth-layout min-h-screen w-full flex bg-background text-foreground">
       <div
         className="hidden lg:flex w-1/2 relative flex-col justify-between p-10 overflow-hidden border-r border-border bg-cover bg-center"
         style={{ backgroundImage: `url(${erpPhoto})` }}

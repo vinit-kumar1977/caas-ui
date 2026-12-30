@@ -17,7 +17,7 @@ const MainLayout = () => {
 
   return (
     <CallProvider>
-      <main className="flex h-screen bg-background text-foreground font-sans overflow-hidden transition-colors duration-300">
+      <main className="app-shell flex h-screen bg-background text-foreground font-sans overflow-hidden transition-colors duration-300">
 
         <AppSidebar />
 
