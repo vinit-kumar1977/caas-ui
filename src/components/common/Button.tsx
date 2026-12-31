@@ -1,10 +1,10 @@
 import React from 'react';
 import styled from 'styled-components';
 
-const Button = ({ label, children, onClick, ...props }) => {
+const Button = ({ label, children, title, onClick, ...props }) => {
   return (
     <StyledWrapper>
-      <button className="button" onClick={onClick} {...props}>
+      <button className="button" onClick={onClick} title={title} {...props}>
         {label || children}
       </button>
     </StyledWrapper>

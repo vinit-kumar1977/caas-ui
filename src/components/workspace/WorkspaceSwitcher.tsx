@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect } from "react";
 import { ChevronDown, Check, Search, User } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { setActiveTenant } from "@/redux/slices/authSlice";
 import { useInfiniteList, INFINITE_SCROLL_CLASS } from "@/hooks/useInfiniteOptions/useInfiniteList";
 import { useQueryClient } from "@tanstack/react-query";
+import { useCreate } from "@/hooks/api";
+import { notify } from "@/components/Notify";
+import { applyTenantContextSwitch } from "@/lib/applyTenantContextSwitch";
 
 const WorkspaceSwitcher = ({styles="relative"}) => {
   const dispatch = useDispatch();
@@ -13,6 +15,13 @@ const WorkspaceSwitcher = ({styles="relative"}) => {
   const dropdownRef = useRef(null);
 
   const queryClient = useQueryClient();
+  const { mutate: switchTenantContext, isPending: isSwitchingContext } = useCreate(
+    "/auth/switch-context",
+    "tenant-context",
+    "Tenant context",
+    "Tenant context switched",
+    { disableInvalidate: true },
+  );
 
   const {
     items: tenants,
@@ -48,14 +57,30 @@ const WorkspaceSwitcher = ({styles="relative"}) => {
 
   if (!user?.isSA) return null;
 
-  const handleSelect = (tenantId, tenantName) => {
-    try {
-      if (tenantId && tenantName) localStorage.setItem("activeTenantName", tenantName);
-      else localStorage.removeItem("activeTenantName");
-    } catch { /* ignore */ }
-    dispatch(setActiveTenant(tenantId));
-    setIsOpen(false);
-    queryClient.resetQueries();
+  const handleSelect = (tenantId) => {
+    if (isSwitchingContext) return;
+    if (tenantId === activeTenantId) {
+      setIsOpen(false);
+      return;
+    }
+
+    switchTenantContext(
+      { body: { tenantId } },
+      {
+        onSuccess: (response) => {
+          try {
+            const context = applyTenantContextSwitch(response, dispatch);
+            if (context.tenantId !== tenantId) {
+              notify.error("The server returned a different tenant context.");
+            }
+            setIsOpen(false);
+            queryClient.resetQueries();
+          } catch (error) {
+            notify.error(error instanceof Error ? error.message : "Failed to apply the tenant context");
+          }
+        },
+      },
+    );
   };
 
   const activeTenant =
@@ -110,7 +135,9 @@ const WorkspaceSwitcher = ({styles="relative"}) => {
             {!searchTerm && (
               <>
                 <button
+                  type="button"
                   onClick={() => handleSelect(null)}
+                  disabled={isSwitchingContext}
                   className={`w-full flex items-center justify-between px-1.5 py-0.5 rounded text-[12px] transition-colors ${!activeTenantId ? "bg-primary/10 text-primary font-semibold" : "hover:bg-slate-50 text-slate-700"}`}
                 >
                   <span>Global Admin (All)</span>
@@ -130,7 +157,9 @@ const WorkspaceSwitcher = ({styles="relative"}) => {
                 {tenants.map((tenant) => (
                   <button
                     key={tenant.id}
-                    onClick={() => handleSelect(tenant.id, tenant.name)}
+                    type="button"
+                    onClick={() => handleSelect(tenant.id)}
+                    disabled={isSwitchingContext || tenant.status !== "active"}
                     className={`w-full flex items-center justify-between px-2 py-1 rounded text-[13px] transition-colors mb-0.5 ${activeTenantId === tenant.id ? "bg-primary/10 text-primary font-semibold" : "hover:bg-slate-50 text-slate-700"}`}
                   >
                     <span className="truncate pr-2">{tenant.name}</span>

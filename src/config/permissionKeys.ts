@@ -46,6 +46,8 @@ export const PERMISSION_KEYS = {
   EMAIL_CONFIGURATION: "email-configurations",
 
   // Module management
+  MODULE_MANAGEMENT: "modules",
+  FEATURE_CATALOG: "feature_catalogs",
   MODULE: "module",
   SUBMODULE: "submodule",
   FORM: "form",
@@ -97,6 +99,8 @@ export const PERMISSION_MODULE_OPTIONS = [
   { label: "Email Templates", value: K.EMAIL_TEMPLATE },
   { label: "Email Configurations", value: K.EMAIL_CONFIGURATION },
   { label: "Module", value: K.MODULE },
+  { label: "Platform Modules", value: K.MODULE_MANAGEMENT },
+  { label: "Feature Catalogs", value: K.FEATURE_CATALOG },
   { label: "Sub Module", value: K.SUBMODULE },
   { label: "Forms", value: K.FORM },
   { label: "Section", value: K.SECTION },

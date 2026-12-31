@@ -4,8 +4,14 @@ import DynamicForm from '@/components/common/DynamicForm';
 import { useCommon } from '@/context/CommonContext';
 import { useCreate, useUpdate, useFetch } from '@/hooks/api';
 import { useQueryClient } from '@tanstack/react-query';
-import { productFormFields } from '@/config/formFields/productFormFields';
-import { productSchemas } from '@/config/schemas/productSchemas';
+import {
+  productCreateFormFields,
+  productUpdateFormFields,
+} from '@/config/formFields/productFormFields';
+import {
+  productCreateSchema,
+  productUpdateSchema,
+} from '@/config/schemas/productSchemas';
 import Offcanvas from '@/components/common/Offcanvas';
  
 const ProductsModal = () => {
@@ -25,6 +31,23 @@ const ProductsModal = () => {
   );
  
   const fetchedData = fetchResponse?.data?.detail || null;
+  const formDefaultValues = isEditMode
+    ? {
+        name: fetchedData?.name || "",
+        description: fetchedData?.description || "",
+        logo: fetchedData?.logo || "",
+        status: fetchedData?.status || "active",
+        isPublic: fetchedData?.isPublic ?? false,
+        settings: fetchedData?.settings || {},
+      }
+    : {
+        name: "",
+        code: "",
+        subDomain: "",
+        status: "active",
+        isPublic: false,
+        settings: {},
+      };
  
   const { mutateAsync: createProduct, isPending: isCreating } = useCreate(
     '/products',
@@ -98,9 +121,9 @@ const ProductsModal = () => {
       subtitle={isEditMode ? "Update the information for this product." : "Fill in the following information to create a product."}
     >
       <DynamicForm
-        schema={productSchemas}
-        fields={productFormFields}
-        defaultValues={isEditMode ? fetchedData : null}
+        schema={isEditMode ? productUpdateSchema : productCreateSchema}
+        fields={isEditMode ? productUpdateFormFields : productCreateFormFields}
+        defaultValues={formDefaultValues}
         onSubmit={handleSubmit}
         submitText={isEditMode ? "Update Product" : "Save Product"}
         isPending={isPending}

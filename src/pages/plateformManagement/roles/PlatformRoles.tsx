@@ -1,181 +1,179 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
-import { Plus } from 'lucide-react';
-import DataTable from '@/components/common/DataTable';
-import { useListQuery } from '@/hooks/filter/useListQuery';
-import SearchWithDropdown from '@/components/common/SearchWithDropdown';
-import ClearFiltersButton from '@/components/common/ClearFiltersButton';
-import { useCommon } from '@/context/CommonContext';
-import { HOME, PLATFORM_ROLES, TENANTS } from '@/routes/webRoutes';
-import ExportButton from '@/components/common/ExportButton';
-import { deriveExportColumns } from '@/services/exportService';
-import ConfirmDeleteModal from '@/components/common/ConfirmDeleteModal';
-import { useFetch, useDelete } from '@/hooks/api';
-import { useOutlet } from 'react-router-dom';
-import { usePagination } from '@/hooks/pagination/usePagination';
-import ImportButton from '@/components/common/ImportButton';
-import { tenantColumns } from '@/config/columns/tenantColumns';
-// import HelpPdfButton from '@/components/helpGuide/HelpPdfButton';
-import { useAccess } from '@/hooks/useAccess';
-import ActionButton from '@/components/common/ActionButton';
-import TenantDetail from '@/pages/tenants/TenantDetail';
-import Button from '@/components/common/Button';
-const TENANT_SEARCH_FIELDS = [
-  { name: 'name', label: 'Name' },
-  { name: 'email', label: 'Email' },
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useOutlet } from "react-router-dom";
+import { Plus } from "lucide-react";
+import ActionButton from "@/components/common/ActionButton";
+import ClearFiltersButton from "@/components/common/ClearFiltersButton";
+import ConfirmDeleteModal from "@/components/common/ConfirmDeleteModal";
+import DataTable from "@/components/common/DataTable";
+import ExportButton from "@/components/common/ExportButton";
+import SearchWithDropdown from "@/components/common/SearchWithDropdown";
+import { notify } from "@/components/Notify";
+import { platformRoleColumns } from "@/config/columns/platformRoleColumns";
+import { useCommon } from "@/context/CommonContext";
+import { useDelete, useFetch } from "@/hooks/api";
+import { useListQuery } from "@/hooks/filter/useListQuery";
+import { usePagination } from "@/hooks/pagination/usePagination";
+import { useAccess } from "@/hooks/useAccess";
+import { deriveExportColumns } from "@/services/exportService";
+import { HOME, PLATFORM_ROLES } from "@/routes/webRoutes";
+import { getApiErrorMessage, getApiList, getApiPagination } from "../moduleFeatureResponse";
+import ManagePlatformRolePermissions from "./ManagePlatformRolePermissions";
+import PlatformRoleDetail from "./PlatformRoleDetail";
+
+const ROLE_SEARCH_FIELDS = [
+  { name: "name", label: "Name" },
+  { name: "code", label: "Code" },
 ];
 
 const PlatformRoles = () => {
-  const { setBreadcrumbs, openModal, closeModal, modalState, isGlobalLoading, setUpdateId } = useCommon();
+  const { setBreadcrumbs, openModal, setUpdateId, isGlobalLoading } = useCommon();
   const { page, limit, handlePagination } = usePagination(10);
-
   const list = useListQuery(handlePagination);
-  const { isReady, canModule, canPerformOnRecord } = useAccess();
+  const { canModule, canPerformOnRecord, isSuperAdmin, user } = useAccess();
+  const canManageRoles = isSuperAdmin || Boolean(user?.isPlatformUser);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [detailRole, setDetailRole] = useState(null);
+  const [permissionsRole, setPermissionsRole] = useState(null);
 
   useEffect(() => {
     setBreadcrumbs([
       { href: HOME, label: "Home" },
-      { href: PLATFORM_ROLES || '/platform-roles', label: "Platform Roles" }
+      { href: PLATFORM_ROLES, label: "Platform roles" },
     ]);
   }, [setBreadcrumbs]);
-  const { data: response, isLoading: isTableLoading } = useFetch(
-    'tenants',
-    null,
-    {
-      page,
-      limit,
-      ...list.params,
+
+  const {
+    data: response,
+    isLoading: isTableLoading,
+    error: listError,
+    isError: isListError,
+  } = useFetch("platform/roles", null, { page, limit, ...list.params });
+  useEffect(() => {
+    if (isListError) notify.error(getApiErrorMessage(listError, "Failed to load platform roles"));
+  }, [isListError, listError]);
+
+  const roles = getApiList(response, "roles");
+  const pagination = getApiPagination(response, "roles");
+  const { mutate: deleteRole, isPending: isDeleting } = useDelete("platform/roles", "Platform role");
+
+  const openCreate = () => {
+    setUpdateId(null);
+    openModal("PLATFORM_ROLE");
+  };
+  const openPermissions = useCallback((role) => {
+    setDetailRole(null);
+    setPermissionsRole(role);
+  }, []);
+  const handleAction = useCallback((actionType, role) => {
+    if (actionType === "edit") {
+      setUpdateId(role.id);
+      openModal("PLATFORM_ROLE");
     }
+    else if (actionType === "detail") setDetailRole(role);
+    else if (actionType === "delete") setDeleteTarget(role);
+    else if (actionType === "permissions") openPermissions(role);
+  }, [openModal, openPermissions, setUpdateId]);
+  const canPerformRoleAction = useCallback(
+    (resource, action, record) =>
+      canManageRoles || canPerformOnRecord(resource, action, record),
+    [canManageRoles, canPerformOnRecord],
   );
-  const tenantData = Array.isArray(response?.data?.tenants)
-    ? response.data.tenants
-    : Array.isArray(response?.data)
-      ? response.data
-      : [];
-  const apiMeta = response?.meta || {};
-  const paginationData = apiMeta.pagination || {};
-  const { mutate: deleteTenant, isPending: isDeleting } = useDelete(
-    'tenants',
-    'Tenant',
-    null,
-    {
-      enableCache: true,
-      cacheListKey: 'tenants',
-      disableInvalidate: true
-    }
+  const columns = useMemo(
+    () => platformRoleColumns(
+      handleAction,
+      { canPerformOnRecord: canPerformRoleAction, isSuperAdmin },
+    ),
+    [handleAction, canPerformRoleAction, isSuperAdmin],
   );
-  const handleActionClick = useCallback((actionType, rowData) => {
-    if (actionType === 'edit') {
-      setUpdateId(rowData.id);
-      openModal('TENANT');
-    }else if (actionType === 'password') {
-      openModal('TENANT_PASSWORD', rowData);
-    }else if (actionType === 'detail') {
-      openModal('TENANT_DETAILS', rowData);
-    }else if (actionType === 'delete') {
-      openModal('DELETE_TENANT', rowData);
-    }else if (actionType === 'setting') {
-      openModal('TENANT_SETTING', rowData);
-    }
-  }, [setUpdateId, openModal]);
+  const exportColumns = useMemo(() => deriveExportColumns(columns), [columns]);
+
   const handleDeleteConfirm = () => {
-    const tenantId = modalState.data?.id;
-    deleteTenant(
-      {
-        endpoint: `/tenants/${tenantId}`,
-        id: tenantId
-      },
-      {
-        onSuccess: () => closeModal()
-      }
+    if (!deleteTarget?.id) return;
+    deleteRole(
+      { endpoint: `/platform/roles/${deleteTarget.id}`, id: deleteTarget.id },
+      { onSuccess: () => setDeleteTarget(null) },
     );
   };
+
   const meta = {
     pagination: {
-      currentPage: paginationData.currentPage || page,
-      perPage: paginationData.perPage || limit,
-      totalRecord: paginationData.totalRecord || 0,
-      totalPage: paginationData.totalPage || 1,
-      nextPage: paginationData.nextPage || false,
-      prevPage: paginationData.prevPage || false,
+      currentPage: pagination.currentPage || page,
+      perPage: pagination.perPage || limit,
+      totalRecord: pagination.totalRecord || 0,
+      totalPage: pagination.totalPage || 1,
+      nextPage: pagination.nextPage || false,
+      prevPage: pagination.prevPage || false,
     },
     ...list.tableMeta,
-    onPageChange: (newPage) => handlePagination(newPage, null),
-    onLimitChange: (newLimit) => handlePagination(null, newLimit),
+    onPageChange: (nextPage) => handlePagination(nextPage, null),
+    onLimitChange: (nextLimit) => handlePagination(null, nextLimit),
   };
-  const isDeleteModalOpen = modalState.isOpen && modalState.type === 'DELETE_TENANT';
-  const tenantColumn = useMemo(() => tenantColumns(handleActionClick, { canPerformOnRecord }), [handleActionClick, canPerformOnRecord]);
-  const tenantExportColumns = useMemo(() => deriveExportColumns(tenantColumn), [tenantColumn]);
+
   const outlet = useOutlet();
   if (outlet) return outlet;
-  return (
-    <div className="max-w-full px-3 pt-1 relative h-full">
-      <div className="flex flex-row items-center justify-between gap-2 mb-1 w-full">
 
-        <div className="flex-1 min-w-0 md:flex-none">
+  return (
+    <div className="relative h-full max-w-full px-3 pt-1">
+      <div className="mb-1 flex w-full flex-row items-center justify-between gap-2">
+        <div className="min-w-0 flex-1 md:flex-none">
           <SearchWithDropdown
-            searchableField={TENANT_SEARCH_FIELDS}
+            searchableField={ROLE_SEARCH_FIELDS}
             searching={list.searching}
             setSearching={list.setSearching}
+            maxLength={200}
           />
         </div>
-
-        <div className="flex items-center justify-end gap-1 shrink-0">
+        <div className="flex shrink-0 items-center justify-end gap-1">
           <ClearFiltersButton count={list.activeFilterCount} onClick={list.clearColumnFilters} />
-
-          {/* <HelpPdfButton /> */}
-          <div className="hidden md:block">
-            <Button onClick={() => openModal('PLATFORM_ROLE')}>
-              <Plus size={14} /> Add Platform Role
-            </Button>
-          </div>
-
-          <ImportButton moduleName="Products" endpoint="products" queryKey="products" />
-
-          <ExportButton
-            moduleName="Products"
-            data={tenantData}
-            columns={tenantExportColumns}
-          />
+          <ExportButton moduleName="Platform roles" data={roles} columns={exportColumns} />
+          {(canManageRoles || canModule("platform_roles", "create")) && (
+            <div className="hidden md:block">
+              <ActionButton onClick={openCreate} title="Add platform role">
+                <Plus size={14} /> Add platform role
+              </ActionButton>
+            </div>
+          )}
         </div>
       </div>
 
-      <div>
-        <DataTable
-          columns={tenantColumn}
-          data={tenantData}
-          meta={meta}
-          isLoading={isTableLoading || isDeleting || isGlobalLoading}
-        />
-      </div>
-
-      <ConfirmDeleteModal
-        isOpen={isDeleteModalOpen}
-        onClose={closeModal}
-        onConfirm={handleDeleteConfirm}
-        itemName={modalState.data?.name || "this tenant"}
-        isPending={isDeleting}
+      <DataTable
+        columns={columns}
+        data={roles}
+        meta={meta}
+        isLoading={isTableLoading || isDeleting || isGlobalLoading}
+        searchPlaceholder="Search platform roles by name or code..."
       />
-
-      {/* {!settingsTenant && !modalState.isOpen && ( */}
-        {/* <button
-          onClick={() => openModal('TENANT')}
-          className="md:hidden fixed bottom-6 right-6 w-14 h-14 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.3)] z-50 active:scale-90 transition-transform"
+      {(canManageRoles || canModule("platform_roles", "create")) && (
+        <button
+          type="button"
+          onClick={openCreate}
+          aria-label="Add platform role"
+          className="fixed bottom-6 right-6 z-50 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg active:scale-90 md:hidden"
         >
           <Plus size={24} strokeWidth={2.5} />
-        </button> */}
-      {/* )} */}
+        </button>
+      )}
 
-      <TenantDetail 
-        isOpen={modalState.isOpen && modalState.type === 'TENANT_DETAILS'}
-        onClose={closeModal}
-        id={modalState.data?.id}
+      <PlatformRoleDetail
+        isOpen={Boolean(detailRole)}
+        onClose={() => setDetailRole(null)}
+        roleId={detailRole?.id}
       />
-      {/* <TenantSetting
-        isOpen={modalState.isOpen && modalState.type === 'TENANT_SETTING'}
-        onClose={closeModal}
-        data={modalState.data}
-      /> */}
+      <ManagePlatformRolePermissions
+        key={permissionsRole?.id || "no-role-permissions"}
+        isOpen={Boolean(permissionsRole)}
+        onClose={() => setPermissionsRole(null)}
+        role={permissionsRole}
+      />
+      <ConfirmDeleteModal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteConfirm}
+        itemName={deleteTarget?.name || deleteTarget?.code || "this platform role"}
+        isPending={isDeleting}
+      />
     </div>
   );
 };
+
 export default PlatformRoles;

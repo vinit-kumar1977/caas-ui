@@ -8,7 +8,7 @@ export const tenantSettingFormFields = [
     type: "select",
     placeholder: "Select a date format",
     required: false,
-    colSpan: "col-span-12 sm:col-span-12",
+    colSpan: "col-span-12",
     options: dateFormatOptions,
     previewFieldType: "date",
     isPreview: true,
@@ -23,7 +23,7 @@ export const tenantSettingFormFields = [
     options: timeFormatOptions,
     previewFieldType: "time",
     isPreview: true,
-    colSpan: "col-span-12 sm:col-span-12",
+    colSpan: "col-span-12",
     isMulti: false,
   },
 ];

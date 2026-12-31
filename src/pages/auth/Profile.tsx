@@ -162,7 +162,7 @@ const Profile = ({ isSidebarOpen, isMobileOpen }) => {
 
           <div className="p-1">
             <NavLink
-              to="/manage-account"
+              to="/security"
               onClick={() => setIsOpen(false)}
               className="
                 group flex items-center gap-1
@@ -186,7 +186,7 @@ const Profile = ({ isSidebarOpen, isMobileOpen }) => {
                 <User size={12} />
               </span>
 
-              <span className="text-[13px]">Manage Account</span>
+              <span className="text-[13px]">Security &amp; MFA</span>
             </NavLink>
 
             <NavLink
@@ -303,7 +303,7 @@ const Profile = ({ isSidebarOpen, isMobileOpen }) => {
             <div className="flex">
               <MdOutlineVerifiedUser className="ms-1 mt-0.5 text-[12px] text-green-600 me-1" />
               <span className="text-[10px]">Secured by</span>{" "}
-              <b className="text-[10px] ms-0.5"> Endureva Innovations</b>
+              <b className="text-[10px] ms-0.5"> BTS</b>
             </div>
           </div>
         </div>

@@ -6,16 +6,19 @@ const storedUser = localStorage.getItem('user');
 const storedTenant = localStorage.getItem('activeTenantId');
 const storedCompany = localStorage.getItem('activeCompanyId');
 const storedSelectedUser = localStorage.getItem('activeUserId');
+const storedProduct = localStorage.getItem('productId');
 
+const readStoredContextId = (value) =>
+  value && value !== "undefined" && value !== "null" ? value : null;
 
 const initialState = {
   user: storedUser ? JSON.parse(storedUser) : null,
   isAuthenticated: !!localStorage.getItem('accessToken'),
   role: storedUser ? JSON.parse(storedUser).role : null,
-  activeTenantId: storedTenant && storedTenant !== "undefined" && storedTenant !== "null" ? storedTenant : null,
+  activeTenantId: readStoredContextId(storedTenant),
   activeCompanyId: storedCompany && storedCompany !== "undefined" && storedCompany !== "null" ? storedCompany : null,
   activeUserId: storedSelectedUser && storedSelectedUser !== "undefined" && storedSelectedUser !== "null" ? storedSelectedUser : null,
-  productId: localStorage.getItem('productId') || null,
+  productId: readStoredContextId(storedProduct),
   // code of the selected company; filled in by the top-bar CompanySwitcher (not persisted)
   activeCompanyCode: null,
 };
@@ -63,6 +66,8 @@ const authSlice = createSlice({
       if(productId){
         localStorage.removeItem('productId');
         localStorage.setItem('productId', productId);
+      } else {
+        localStorage.removeItem('productId');
       }
       localStorage.setItem('user', JSON.stringify(user));
       if (tenantId) {
@@ -71,11 +76,36 @@ const authSlice = createSlice({
         localStorage.removeItem('activeTenantId');
       }
     },
+    setActiveContext: (state, action) => {
+      const { tenantId, tenantName, productId } = action.payload;
+      state.activeTenantId = tenantId;
+      state.productId = productId;
+      state.activeCompanyId = null;
+      state.activeCompanyCode = null;
+      localStorage.removeItem('activeCompanyId');
+      if (tenantId) {
+        localStorage.setItem('activeTenantId', tenantId);
+      } else {
+        localStorage.removeItem('activeTenantId');
+      }
+      if (tenantName) {
+        localStorage.setItem('activeTenantName', tenantName);
+      } else {
+        localStorage.removeItem('activeTenantName');
+      }
+      if (productId) {
+        localStorage.setItem('productId', productId);
+      } else {
+        localStorage.removeItem('productId');
+      }
+    },
     sessionRestored: (state, action) => {
-      // page refresh only: put the user back, don't touch tenant/company/product
+      // Restore context persisted alongside the access token in other tabs.
       state.user = action.payload;
       state.role = action.payload?.role || null;
       state.isAuthenticated = true;
+      state.activeTenantId = readStoredContextId(localStorage.getItem('activeTenantId'));
+      state.productId = readStoredContextId(localStorage.getItem('productId'));
     },
     sessionExpired: (state) => {
       state.user = null;
@@ -88,21 +118,10 @@ const authSlice = createSlice({
       state.productId = null;
       clearAuthData();
       [
-        'activeTenantId', 'activeCompanyId', 'activeUserId', 'productId', 'user',
+        'activeTenantId', 'activeCompanyId', 'activeUserId', 'productId', 'activeTenantName', 'user',
         'refreshToken', 'selectedTenant', 'session_update', 'loginUser',
         'loginUserData', 'redirectAfterLogin',
       ].forEach((key) => localStorage.removeItem(key));
-    },
-    setActiveTenant: (state, action) => {
-      state.activeTenantId = action.payload;
-      state.activeCompanyId = null;
-      state.activeCompanyCode = null;
-      localStorage.removeItem('activeCompanyId');
-      if (action.payload) {
-        localStorage.setItem('activeTenantId', action.payload);
-      } else {
-        localStorage.removeItem('activeTenantId');
-      }
     },
     setActiveCompany: (state, action) => {
       state.activeCompanyId = action.payload;
@@ -139,10 +158,12 @@ const authSlice = createSlice({
       state.activeTenantId = null;
       state.activeCompanyId = null;
       state.activeCompanyCode = null;
+      state.productId = null;
 
       clearAuthData(); 
       localStorage.removeItem('activeTenantId');
       localStorage.removeItem('productId');
+      localStorage.removeItem('activeTenantName');
       localStorage.removeItem('activeCompanyId');
       localStorage.removeItem('user');
       localStorage.removeItem('activeUserId');
@@ -164,5 +185,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { loginSuccess, sessionRestored, sessionExpired, setActiveTenant, setActiveCompany, setActiveCompanyCode, setActiveUser, updateUser } = authSlice.actions;
+export const { loginSuccess, sessionRestored, sessionExpired, setActiveContext, setActiveCompany, setActiveCompanyCode, setActiveUser, updateUser } = authSlice.actions;
 export default authSlice.reducer;

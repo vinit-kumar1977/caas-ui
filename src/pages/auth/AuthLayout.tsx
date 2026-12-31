@@ -48,7 +48,7 @@ export default function AuthLayout({ title, subtitle, children }) {
         </div>
 
         <div className="relative z-10 flex items-center justify-between text-sm font-medium text-white/70">
-          <p>© 2026 Endureva Innovations</p>
+          <p>© 2026 BTS</p>
           <div className="flex gap-4">
             <Link to="/privacy" className="hover:text-white transition-colors">Privacy</Link>
             <Link to="/terms" className="hover:text-white transition-colors">Terms</Link>

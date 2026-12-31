@@ -16,7 +16,7 @@ export const emailConfigurationSchema = z
 
     moduleId: z
       .string({ required_error: "Module ID is required" })
-      .min(1, "Module ID cannot be empty")
+      .min(1, "Module ID is required")
       .max(255, "Maximum 255 characters allowed"),
 
     formType: z.enum(["static", "dynamic"], { required_error: "Form type is required" }),
@@ -41,7 +41,7 @@ export const emailConfigurationSchema = z
     recipientGroupIds: stringList,
     recipientFields: stringList,
 
-    templateKey: z.string({ required_error: "Template key is required" }).min(1, "Template key cannot be empty"),
+    templateKey: z.string({ required_error: "Template key is required" }).min(1, "Template key is required"),
 
     // isActive: z.boolean().or(z.string().transform((val) => val === "true")),
   })

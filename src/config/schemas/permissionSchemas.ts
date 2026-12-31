@@ -16,7 +16,9 @@ const blockSchema = z.object({
     .or(z.literal(""))
     .or(z.literal("static_group")),
   formId: z.string().uuid("Please select a valid form").optional().or(z.literal("")),
-  actions: z.record(z.string(), actionConfigSchema),
+  actions: z.record(z.string(), actionConfigSchema, {
+    required_error: "Action settings are required",
+  }),
 });
 
 export const permissionSchemas = z.object({
@@ -28,7 +30,9 @@ export const permissionSchemas = z.object({
   // status: z.enum(["active", "inactive"], {
   //   required_error: "Please select a status",
   // }),
-  blocks: z.array(blockSchema).min(1, "Add at least one module"),
+  blocks: z.array(blockSchema, {
+    required_error: "Add at least one module",
+  }).min(1, "Add at least one module"),
 }).superRefine((data, ctx) => {
   const hasAnyAction = data.blocks.some((b) =>
     Object.values(b.actions).some((a) => a.allowed)
@@ -56,4 +60,4 @@ export const permissionSchemas = z.object({
   });
 });
 
-export default permissionSchema;
+export default permissionSchemas;

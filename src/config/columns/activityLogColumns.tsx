@@ -68,6 +68,24 @@ export const UserCell = ({ user }) => (
 
 export const getActivityLogColumns = (onView) => [
   {
+    id: "actions",
+    header: "",
+    enableSorting: false,
+    cell: ({ row }) => (
+      <div className="flex justify-end">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 text-primary hover:text-primary hover:bg-primary/10 rounded-full transition-colors"
+          onClick={() => onView(row.original)}
+          title="View Details"
+        >
+          <Eye className="h-4 w-4" />
+        </Button>
+      </div>
+    ),
+  },
+  {
     accessorKey: "timestamp",
     header: "Time",
     cell: ({ row }) => (
@@ -112,23 +130,5 @@ export const getActivityLogColumns = (onView) => [
     accessorKey: "ipAddress",
     header: "IP Address",
     cell: ({ row }) => <span className="text-muted-foreground font-mono text-xs bg-gray-100 px-1.5 py-0.5 rounded">{row.original?.metadata?.ip || row.original.ipAddress || "N/A"}</span>,
-  },
-  {
-    id: "actions",
-    header: "",
-    enableSorting: false,
-    cell: ({ row }) => (
-      <div className="flex justify-end">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 text-primary hover:text-primary hover:bg-primary/10 rounded-full transition-colors"
-          onClick={() => onView(row.original)}
-          title="View Details"
-        >
-          <Eye className="h-4 w-4" />
-        </Button>
-      </div>
-    ),
   },
 ];

@@ -17,6 +17,7 @@ export const userGroupFormFields = [
     type: "text",
     placeholder: "e.g., Manager Team",
     required: true,
+    colSpan: "col-span-12",
   },
   {
     name: "code",
@@ -25,6 +26,7 @@ export const userGroupFormFields = [
     placeholder: "e.g., MANAGER_TEAM",
     required: true,
     helpText: "Unique identifier. Cannot be changed after the group is created.",
+    colSpan: "col-span-12",
   },
   {
     name: "groupType",
@@ -33,11 +35,13 @@ export const userGroupFormFields = [
     placeholder: "Select group type",
     required: true,
     options: groupTypeOptions,
+    colSpan: "col-span-12",
   },
   {
     name: "isActive",
     label: "Active",
     type: "boolean",
+    colSpan: "col-span-12",
   },
   {
     name: "description",

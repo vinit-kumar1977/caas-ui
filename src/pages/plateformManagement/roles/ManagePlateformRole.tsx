@@ -1,110 +1,105 @@
- 
-import React, { useEffect, useState } from 'react';
-import DynamicForm from '@/components/common/DynamicForm';
-import { useCommon } from '@/context/CommonContext';
-import { useCreate, useUpdate, useFetch } from '@/hooks/api';
-import { useQueryClient } from '@tanstack/react-query';
-import { productFormFields } from '@/config/formFields/productFormFields';
-import { productSchemas } from '@/config/schemas/productSchemas';
-import Offcanvas from '@/components/common/Offcanvas';
- 
+import { useEffect } from "react";
+import DynamicForm from "@/components/common/DynamicForm";
+import Offcanvas from "@/components/common/Offcanvas";
+import { notify } from "@/components/Notify";
+import {
+  platformRoleCreateFormFields,
+  platformRoleUpdateFormFields,
+} from "@/config/formFields/platformRoleFormFields";
+import {
+  platformRoleCreateSchema,
+  platformRoleUpdateSchema,
+} from "@/config/schemas/platformRoleSchemas";
+import { useCreate, useFetch, useUpdate } from "@/hooks/api";
+import { useCommon } from "@/context/CommonContext";
+import { getApiErrorMessage, getApiItem } from "../moduleFeatureResponse";
+
 const ManagePlateformRole = () => {
-  const queryClient = useQueryClient();
-  const { modalState, closeModal, setIsGlobalLoading, updateId, setUpdateId } = useCommon();
-  const isProductModalOpen = modalState.isOpen && modalState.type === 'PLATFORM_ROLE';
-  const isEditMode = !!updateId;
-  const isDetailPage = modalState.data?.isDetailPage === true;
- 
-  const { data: fetchResponse, isLoading: isFetching } = useFetch(
-    'platform-roles',
+  const { modalState, closeModal, setIsGlobalLoading, updateId } = useCommon();
+  const isOpen = modalState.isOpen && modalState.type === "PLATFORM_ROLE";
+  const isEditMode = Boolean(updateId);
+  const {
+    data: response,
+    isLoading: isFetching,
+    error,
+    isError,
+  } = useFetch(
+    "platform/roles",
     updateId,
     {},
-    { enabled: !!updateId && isProductModalOpen, staleTime: 0, refetchOnMount: 'always' }
+    { enabled: Boolean(updateId && isOpen), staleTime: 0 },
   );
- 
-  const fetchedData = fetchResponse?.data?.detail || null;
- 
-  const { mutateAsync: createProduct, isPending: isCreating } = useCreate(
-    '/platform-roles',
-    'platform-roles',
-    'Platform Role',
-    null,
-    {
-      enableCache: true,
-      cacheListKey: 'platform-roles',
-      responseItemKey: 'data.platform-role',
-      disableInvalidate: true
-    }
+  useEffect(() => {
+    if (isError) notify.error(getApiErrorMessage(error, "Failed to load platform role"));
+  }, [isError, error]);
+
+  const roleDetail = getApiItem(response, "role");
+  const role = roleDetail?.role || roleDetail || response?.data?.detail;
+  const { mutate: createRole, isPending: isCreating } = useCreate(
+    "/platform/roles",
+    "platform/roles",
+    "Platform role",
   );
- 
-  const { mutateAsync: updateProduct, isPending: isUpdating } = useUpdate({
-    endpoint: `/platform-roles/${updateId}`,
-    queryKey: 'platform-roles',
-    moduleName: 'Platform Role',
-    disableInvalidate: true,
-    options: {
-      enableCache: true,
-      cacheListKey: 'platform-roles',
-      responseItemKey: isDetailPage ? 'data.detail' : 'data.platform-role',
-      idKey: 'id',
-     
-    }
+  const { mutate: updateRole, isPending: isUpdating } = useUpdate({
+    endpoint: `/platform/roles/${updateId}`,
+    queryKey: "platform/roles",
+    moduleName: "Platform role",
   });
- 
   const isPending = isCreating || isUpdating;
- 
+
   useEffect(() => {
     setIsGlobalLoading(isPending);
     return () => setIsGlobalLoading(false);
   }, [isPending, setIsGlobalLoading]);
- 
-  const handleSubmit = async (formData) => {
-    try {
-      if (isEditMode) {
-        await updateProduct({ body: formData }, {
-          onSuccess: () => {
-            if (isDetailPage && updateId) {
-              queryClient.invalidateQueries({ queryKey: ["products", updateId] });
-            }
-          }
-        });
-      } else {
-        await createProduct({ body: formData });
-      }
-      handleClose();
-    } catch (error) {
-      console.error("Form Submission Error:", error);
+
+  const handleSubmit = (formData) => {
+    const body = { ...formData, description: formData.description || null };
+    const options = { onSuccess: closeModal };
+    if (isEditMode) {
+      delete body.code;
+      updateRole({ body }, options);
     }
+    else createRole({ body }, options);
   };
- 
-  const handleClose = () => {
-    setUpdateId(null);
-    closeModal();
-  };
+
+  const defaultValues = role
+    ? {
+        code: role.code || "",
+        name: role.name || "",
+        description: role.description || "",
+        status: role.status || "active",
+      }
+    : { code: "", name: "", description: "", status: "active" };
 
   return (
     <Offcanvas
-      open={isProductModalOpen}
-      onClose={handleClose} 
-      side={isEditMode ? "left" : "right"}
-      loading={isFetching}
-      audit={{
-            createdAt: fetchedData?.createdAt,
-            updatedAt: fetchedData?.updatedAt,
-      }}
-      title={isEditMode ? "Update Platform Role" : "Add Platform Role"}
-      subtitle={isEditMode ? "Update the information for this platform role." : "Fill in the following information to create a platform role."}
+      open={isOpen}
+      onClose={closeModal}
+      title={isEditMode ? "Edit platform role" : "Create platform role"}
+      subtitle={isEditMode ? "Update the custom role details." : "Create a custom platform role."}
+      loading={Boolean(isEditMode && isFetching)}
+      width="35%"
+      audit={{ createdAt: role?.createdAt, updatedAt: role?.updatedAt }}
     >
-      <DynamicForm
-        schema={productSchemas}
-        fields={productFormFields}
-        defaultValues={isEditMode ? fetchedData : null}
-        onSubmit={handleSubmit}
-        submitText={isEditMode ? "Update Platform Role" : "Save Platform Role"}
-        isPending={isPending}
-      />
+      {isOpen && (!isEditMode || role) && (
+        role?.isSystem ? (
+          <p role="alert" className="rounded-lg border border-border p-4 text-sm text-muted-foreground">
+            System platform roles cannot be modified.
+          </p>
+        ) : (
+          <DynamicForm
+            key={updateId || "new-platform-role"}
+            schema={isEditMode ? platformRoleUpdateSchema : platformRoleCreateSchema}
+            fields={isEditMode ? platformRoleUpdateFormFields : platformRoleCreateFormFields}
+            defaultValues={defaultValues}
+            onSubmit={handleSubmit}
+            submitText={isEditMode ? "Save changes" : "Create role"}
+            isPending={isPending}
+          />
+        )
+      )}
     </Offcanvas>
   );
 };
- 
+
 export default ManagePlateformRole;

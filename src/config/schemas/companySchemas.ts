@@ -40,13 +40,16 @@ export const companySchemas = z.object({
   profilePicture: z.any().optional(),
 
   code: z.string({ required_error: "Company code is required" })
+    .min(1, "Company code is required")
     .min(2, "Company code must be at least 2 characters"),
 
   name: z.string({ required_error: "Company name is required" })
+    .min(1, "Company name is required")
     .min(2, "Company name must be at least 2 characters")
     .max(100, "Company name must not exceed 100 characters"),
 
   email: z.string({ required_error: "Email is required" })
+    .min(1, "Email is required")
     .email("Please enter a valid email address")
     .refine(isValidEmail, { message: "Please enter a valid email address" }),
 
@@ -71,13 +74,16 @@ export const companySchemas = z.object({
     .min(1, "Country is required"),
 
   pincode: z.string({ required_error: "Pincode is required" })
+    .min(1, "Pincode is required")
     .regex(/^[1-9][0-9]{5}$/, "Please enter a valid 6-digit pincode"),
 
   communicationAddress: z.string({ required_error: "Communication Address is required" })
+    .min(1, "Communication Address is required")
     .min(3, "Communication Address must be at least 3 characters")
     .max(200, "Communication Address must not exceed 200 characters"),
 
   registeredAddress: z.string({ required_error: "Registered Address is required" })
+    .min(1, "Registered Address is required")
     .min(3, "Registered Address must be at least 3 characters")
     .max(200, "Registered Address must not exceed 200 characters"),
 

@@ -18,7 +18,7 @@ export const emailTemplateFormFields = [
     placeholder: "Select the template type",
     required: true,
     options: templateTypeOptions,
-    colSpan: "col-span-12 md:col-span-6",
+    colSpan: "col-span-12",
   },
 
   {
@@ -29,6 +29,7 @@ export const emailTemplateFormFields = [
     required: true,
     options: [],
     showIf: isTenantTemplate,
+    colSpan: "col-span-12",
   },
 
   {
@@ -37,7 +38,7 @@ export const emailTemplateFormFields = [
     type: "text",
     placeholder: "e.g., welcome_email",
     required: true,
-    colSpan: "col-span-12 md:col-span-6",
+    colSpan: "col-span-12",
   },
 
   {
@@ -46,7 +47,7 @@ export const emailTemplateFormFields = [
     type: "text",
     placeholder: "Enter template name",
     required: true,
-    colSpan: "col-span-12 md:col-span-6",
+    colSpan: "col-span-12",
   },
 
   {
@@ -55,7 +56,7 @@ export const emailTemplateFormFields = [
     type: "text",
     placeholder: "Enter email subject",
     required: true,
-    colSpan: "col-span-12 md:col-span-6",
+    colSpan: "col-span-12",
   },
 
   // {
@@ -71,6 +72,7 @@ export const emailTemplateFormFields = [
     name: "isDefault",
     label: "Is Default",
     type: "checkbox",
+    colSpan: "col-span-12",
   },
 
   {
@@ -80,5 +82,6 @@ export const emailTemplateFormFields = [
     rows: 18,
     placeholder: "Paste or edit the email HTML here. Use Preview to see how it looks.",
     required: true,
+    colSpan: "col-span-12",
   },
 ];

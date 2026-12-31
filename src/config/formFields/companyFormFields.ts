@@ -33,7 +33,7 @@ export const companyFormFields = [
     type: "text",
     placeholder: "e.g., CMP-001",
     required: true,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
     disableOnEdit: true,
     trim: true, 
   },
@@ -43,7 +43,7 @@ export const companyFormFields = [
     type: "text",
     placeholder: "e.g., Acme Manufacturing",
     required: true,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "companyType",
@@ -52,7 +52,7 @@ export const companyFormFields = [
     placeholder: "Select company type",
     required: true,
     options: companyTypeOptions,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "email",
@@ -60,7 +60,7 @@ export const companyFormFields = [
     type: "email",
     placeholder: "acme.mfg@example.com",
     required: true,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
     trim: true, 
   },
   {
@@ -71,7 +71,7 @@ export const companyFormFields = [
     required: false,
     digitsOnly: true,
     maxLength: 10,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "currency",
@@ -80,7 +80,7 @@ export const companyFormFields = [
     placeholder: "Select currency",
     required: true,
     options: currencyOptions,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "panNo",
@@ -88,7 +88,7 @@ export const companyFormFields = [
     type: "text",
     placeholder: "e.g., ABCDE1234F",
     required: true,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
     uppercase: true,
     trim: true, 
   },
@@ -98,7 +98,7 @@ export const companyFormFields = [
     type: "text",
     placeholder: "e.g., 27ABCDE1234F1Z5",
     required: true,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
     uppercase: true,
     trim: true, 
   },
@@ -108,7 +108,7 @@ export const companyFormFields = [
     type: "text",
     placeholder: "e.g., 1234567890",
     required: false,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "cinNo",
@@ -116,7 +116,7 @@ export const companyFormFields = [
     type: "text",
     placeholder: "Enter CIN number",
     required: false,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
     uppercase: true, 
     trim: true, 
   },
@@ -151,7 +151,7 @@ export const companyFormFields = [
         country: "Country",
       },
     },
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
     trim: true,
   },
   {
@@ -160,7 +160,7 @@ export const companyFormFields = [
     type: "text",
     placeholder: "Enter City Name",
     required: true,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "state",
@@ -168,7 +168,7 @@ export const companyFormFields = [
     type: "text",
     placeholder: "Enter State Name",
     required: true,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "country",
@@ -176,7 +176,7 @@ export const companyFormFields = [
     type: "text",
     placeholder: "Enter Country Name",
     required: true,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
 
   
@@ -186,7 +186,7 @@ export const companyFormFields = [
     type: "date",
     placeholder: "Select date",
     required: false,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "goLiveDate",
@@ -194,7 +194,7 @@ export const companyFormFields = [
     type: "date",
     placeholder: "Select date",
     required: false,
-    colSpan: "col-span-12 md:col-span-6 ",
+    colSpan: "col-span-12",
   },
   {
     name: "formationDate",
@@ -202,7 +202,7 @@ export const companyFormFields = [
     type: "date",
     placeholder: "Select date",
     required: false,
-    colSpan: "col-span-12 md:col-span-6 ",
+    colSpan: "col-span-12",
   },
   {
     name: "registeredAddress",
@@ -210,7 +210,7 @@ export const companyFormFields = [
     type: "textarea",
     placeholder: "Enter registered address",
     required: true,
-    colSpan: "col-span-12 lg:col-span-6",
+    colSpan: "col-span-12",
   },
   {
     name: "communicationAddress",
@@ -218,7 +218,7 @@ export const companyFormFields = [
     type: "textarea",
     placeholder: "Enter communication address",
     required: true,
-    colSpan: "col-span-12 lg:col-span-6",
+    colSpan: "col-span-12",
   },
   {
     name: "remarks",
@@ -226,7 +226,7 @@ export const companyFormFields = [
     type: "textarea",
     placeholder: "Add any remarks here",
     required: false,
-    colSpan: "col-span-12 lg:col-span-6",
+    colSpan: "col-span-12",
   },
   {
     type: "profile",
@@ -234,6 +234,6 @@ export const companyFormFields = [
     name: "profilePicture",
     required: false,
     placeholder: "Select a profile to upload.",
-    colSpan: "col-span-12 lg:col-span-6",
+    colSpan: "col-span-12",
   },
 ];

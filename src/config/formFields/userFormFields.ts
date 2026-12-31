@@ -7,7 +7,7 @@ export const userFormFields = [
     required: false,
     options: [],
     isMulti: true,
-    colSpan: "col-span-12 sm:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "name",
@@ -15,7 +15,7 @@ export const userFormFields = [
     type: "text",
     placeholder: "e.g., John Doe",
     required: true,
-    colSpan: "col-span-12 sm:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "roleIds",
@@ -25,7 +25,7 @@ export const userFormFields = [
     required: true,
     isMulti: true,
     options: [],
-    colSpan: "col-span-12 sm:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "username",
@@ -33,7 +33,7 @@ export const userFormFields = [
     type: "text",
     placeholder: "e.g., jodoe",
     required: true,
-    colSpan: "col-span-12 sm:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "email",
@@ -41,7 +41,7 @@ export const userFormFields = [
     type: "email",
     placeholder: "john@gmail.com",
     required: true,
-    colSpan: "col-span-12 sm:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "phone",
@@ -51,7 +51,7 @@ export const userFormFields = [
     required: false,
     digitsOnly: true,
     maxLength: 10,
-    colSpan: "col-span-12 sm:col-span-4",
+    colSpan: "col-span-12",
   },
 
   {
@@ -60,7 +60,7 @@ export const userFormFields = [
     name: "profile",
     required: false,
     placeholder: "Select a profile to upload.",
-    colSpan: "col-span-12 sm:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "otherUserLogins",
@@ -70,7 +70,7 @@ export const userFormFields = [
     required: false,
     options: [],
     isMulti: true,
-    colSpan: "col-span-12 sm:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "pendingTasks",
@@ -80,7 +80,7 @@ export const userFormFields = [
     required: false,
     options: [],
     isMulti: true,
-    colSpan: "col-span-12 sm:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "password",
@@ -88,7 +88,7 @@ export const userFormFields = [
     type: "password",
     placeholder: "Enter password",
     required: true,
-    colSpan: "col-span-12 sm:col-span-6",
+    colSpan: "col-span-12",
   },
   {
     name: "confirmPassword",
@@ -96,7 +96,7 @@ export const userFormFields = [
     type: "password",
     placeholder: "Re-enter password",
     required: true,
-    colSpan: "col-span-12 sm:col-span-6",
+    colSpan: "col-span-12",
   },
   // {
   //   name: "status",
@@ -115,6 +115,6 @@ export const userFormFields = [
     label: "Remarks",
     type: "textarea",
     placeholder: "Additional remarks for the user...",
-    colSpan: "col-span-12 sm:col-span-12",
+    colSpan: "col-span-12",
   },
 ];

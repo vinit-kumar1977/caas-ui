@@ -25,7 +25,7 @@ export const projectFormFields = [
     type: "text",
     placeholder: "e.g., Website Redesign",
     required: true,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "ownerId",
@@ -34,7 +34,7 @@ export const projectFormFields = [
     placeholder: "Select project owner",
     required: false,
     options: [],
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "companyId",
@@ -43,7 +43,7 @@ export const projectFormFields = [
     placeholder: "Select company",
     required: false,
     options: [],
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "priority",
@@ -52,7 +52,7 @@ export const projectFormFields = [
     placeholder: "Select priority",
     required: false,
     options: projectPriorityOptions,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   // {
   //   name: "status",
@@ -70,7 +70,7 @@ export const projectFormFields = [
     placeholder: "Select percentage",
     required: false,
     options: completePercentageOptions,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "startDate",
@@ -79,7 +79,7 @@ export const projectFormFields = [
     placeholder: "Select date",
     required: false,
     showIcon: true,
-    colSpan: "col-span-12 md:col-span-6",
+    colSpan: "col-span-12",
   },
   {
     name: "endDate",
@@ -88,7 +88,7 @@ export const projectFormFields = [
     placeholder: "Select date",
     required: false,
     showIcon: true,
-    colSpan: "col-span-12 md:col-span-6",
+    colSpan: "col-span-12",
   },
   {
     name: "summary",
@@ -96,7 +96,7 @@ export const projectFormFields = [
     type: "textarea",
     placeholder: "Short one-line summary of the project",
     required: false,
-    colSpan: "col-span-12 md:col-span-6",
+    colSpan: "col-span-12",
   },
   {
     name: "description",
@@ -104,7 +104,7 @@ export const projectFormFields = [
     type: "textarea",
     placeholder: "Describe the project scope, goals and details",
     required: false,
-    colSpan: "col-span-12 md:col-span-6",
+    colSpan: "col-span-12",
   },
   {
     name: "attachment",

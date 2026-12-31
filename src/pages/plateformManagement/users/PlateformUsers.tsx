@@ -1,35 +1,44 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
-import { Plus } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { MailPlus, Plus } from 'lucide-react';
 import DataTable from '@/components/common/DataTable';
 import { useListQuery } from '@/hooks/filter/useListQuery';
 import SearchWithDropdown from '@/components/common/SearchWithDropdown';
 import ClearFiltersButton from '@/components/common/ClearFiltersButton';
 import { useCommon } from '@/context/CommonContext';
-import { HOME, PLATFORM_USERS, TENANTS } from '@/routes/webRoutes';
+import { HOME, PLATFORM_USERS } from '@/routes/webRoutes';
 import ExportButton from '@/components/common/ExportButton';
 import { deriveExportColumns } from '@/services/exportService';
 import ConfirmDeleteModal from '@/components/common/ConfirmDeleteModal';
 import { useFetch, useDelete } from '@/hooks/api';
 import { useOutlet } from 'react-router-dom';
 import { usePagination } from '@/hooks/pagination/usePagination';
-import ImportButton from '@/components/common/ImportButton';
-import { tenantColumns } from '@/config/columns/tenantColumns';
-// import HelpPdfButton from '@/components/helpGuide/HelpPdfButton';
 import { useAccess } from '@/hooks/useAccess';
-import ActionButton from '@/components/common/ActionButton';
-import TenantDetail from '@/pages/tenants/TenantDetail';
 import Button from '@/components/common/Button';
-const TENANT_SEARCH_FIELDS = [
+import { notify } from '@/components/Notify';
+import { platformUserColumns } from '@/config/columns/platformUserColumns';
+import { getApiErrorMessage, getApiList, getApiPagination } from '../moduleFeatureResponse';
+import ManagePlateformUser from './ManagePlateformUser';
+import ManagePlatformUserOverrides from './ManagePlatformUserOverrides';
+import PlateformUserDetail from './PlateformUserDetail';
+import ManageSuperUserInvitation from './ManageSuperUserInvitation';
+
+const USER_SEARCH_FIELDS = [
   { name: 'name', label: 'Name' },
   { name: 'email', label: 'Email' },
 ];
 
 const PlateformUsers = () => {
-  const { setBreadcrumbs, openModal, closeModal, modalState, isGlobalLoading, setUpdateId } = useCommon();
+  const { setBreadcrumbs, isGlobalLoading } = useCommon();
   const { page, limit, handlePagination } = usePagination(10);
 
   const list = useListQuery(handlePagination);
-  const { isReady, canModule, canPerformOnRecord } = useAccess();
+  const { canModule, canPerformOnRecord, isSuperAdmin, user } = useAccess();
+  const canManageUsers = isSuperAdmin || Boolean(user?.isPlatformUser);
+  const [formUser, setFormUser] = useState(null);
+  const [detailUser, setDetailUser] = useState(null);
+  const [overrideUser, setOverrideUser] = useState(null);
+  const [isInvitationOpen, setIsInvitationOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   useEffect(() => {
     setBreadcrumbs([
@@ -37,58 +46,61 @@ const PlateformUsers = () => {
       { href: PLATFORM_USERS || '/platform-users', label: "Platform Users" }
     ]);
   }, [setBreadcrumbs]);
-  const { data: response, isLoading: isTableLoading } = useFetch(
-    'tenants',
+  const {
+    data: response,
+    isLoading: isTableLoading,
+    error: listError,
+    isError: isListError,
+  } = useFetch(
+    'platform/users',
     null,
     {
       page,
       limit,
       ...list.params,
-    }
+    },
   );
-  const tenantData = Array.isArray(response?.data?.tenants)
-    ? response.data.tenants
-    : Array.isArray(response?.data)
-      ? response.data
-      : [];
-  const apiMeta = response?.meta || {};
-  const paginationData = apiMeta.pagination || {};
-  const { mutate: deleteTenant, isPending: isDeleting } = useDelete(
-    'tenants',
-    'Tenant',
-    null,
-    {
-      enableCache: true,
-      cacheListKey: 'tenants',
-      disableInvalidate: true
-    }
-  );
+  useEffect(() => {
+    if (isListError) notify.error(getApiErrorMessage(listError, "Failed to load platform users"));
+  }, [isListError, listError]);
+
+  const users = getApiList(response, "users");
+  const paginationData = getApiPagination(response, "users");
+  const { mutate: deleteUser, isPending: isDeleting } = useDelete("platform/users", "Platform user");
   const handleActionClick = useCallback((actionType, rowData) => {
-    if (actionType === 'edit') {
-      setUpdateId(rowData.id);
-      openModal('TENANT');
-    }else if (actionType === 'password') {
-      openModal('TENANT_PASSWORD', rowData);
-    }else if (actionType === 'detail') {
-      openModal('TENANT_DETAILS', rowData);
-    }else if (actionType === 'delete') {
-      openModal('DELETE_TENANT', rowData);
-    }else if (actionType === 'setting') {
-      openModal('TENANT_SETTING', rowData);
-    }
-  }, [setUpdateId, openModal]);
+    if (actionType === 'edit') setFormUser(rowData);
+    else if (actionType === 'detail') setDetailUser(rowData);
+    else if (actionType === 'delete') setDeleteTarget(rowData);
+  }, []);
+  const canPerformUserAction = useCallback(
+    (resource, action, record) =>
+      canManageUsers || canPerformOnRecord(resource, action, record),
+    [canManageUsers, canPerformOnRecord],
+  );
+
   const handleDeleteConfirm = () => {
-    const tenantId = modalState.data?.id;
-    deleteTenant(
+    if (!deleteTarget?.id) return;
+    deleteUser(
       {
-        endpoint: `/tenants/${tenantId}`,
-        id: tenantId
+        endpoint: `/platform/users/${deleteTarget.id}`,
+        id: deleteTarget.id,
       },
       {
-        onSuccess: () => closeModal()
+        onSuccess: () => setDeleteTarget(null),
       }
     );
   };
+  const handleCreate = () => setFormUser({ mode: "create" });
+  const userColumn = useMemo(
+    () => platformUserColumns(
+      handleActionClick,
+      setOverrideUser,
+      { canPerformOnRecord: canPerformUserAction, isSuperAdmin },
+    ),
+    [handleActionClick, canPerformUserAction, isSuperAdmin],
+  );
+  const userExportColumns = useMemo(() => deriveExportColumns(userColumn), [userColumn]);
+
   const meta = {
     pagination: {
       currentPage: paginationData.currentPage || page,
@@ -102,9 +114,7 @@ const PlateformUsers = () => {
     onPageChange: (newPage) => handlePagination(newPage, null),
     onLimitChange: (newLimit) => handlePagination(null, newLimit),
   };
-  const isDeleteModalOpen = modalState.isOpen && modalState.type === 'DELETE_TENANT';
-  const tenantColumn = useMemo(() => tenantColumns(handleActionClick, { canPerformOnRecord }), [handleActionClick, canPerformOnRecord]);
-  const tenantExportColumns = useMemo(() => deriveExportColumns(tenantColumn), [tenantColumn]);
+
   const outlet = useOutlet();
   if (outlet) return outlet;
   return (
@@ -113,68 +123,85 @@ const PlateformUsers = () => {
 
         <div className="flex-1 min-w-0 md:flex-none">
           <SearchWithDropdown
-            searchableField={TENANT_SEARCH_FIELDS}
+            searchableField={USER_SEARCH_FIELDS}
             searching={list.searching}
             setSearching={list.setSearching}
+            maxLength={200}
           />
         </div>
 
         <div className="flex items-center justify-end gap-1 shrink-0">
           <ClearFiltersButton count={list.activeFilterCount} onClick={list.clearColumnFilters} />
-
-          {/* <HelpPdfButton /> */}
           <div className="hidden md:block">
-            <Button onClick={() => openModal('TENANT')}>
-              <Plus size={14} /> Add User
+            <Button
+              onClick={handleCreate}
+              disabled={!(canManageUsers || canModule("platform_users", "create"))}
+            >
+              <Plus size={14} /> Add platform user
             </Button>
+            {isSuperAdmin && (
+              <Button variant="outline" onClick={() => setIsInvitationOpen(true)}>
+                <MailPlus size={14} /> Invite superuser
+              </Button>
+            )}
           </div>
-
-          <ImportButton moduleName="Products" endpoint="products" queryKey="products" />
-
           <ExportButton
-            moduleName="Products"
-            data={tenantData}
-            columns={tenantExportColumns}
+            moduleName="Platform users"
+            data={users}
+            columns={userExportColumns}
           />
         </div>
       </div>
 
       <div>
         <DataTable
-          columns={tenantColumn}
-          data={tenantData}
+          columns={userColumn}
+          data={users}
           meta={meta}
           isLoading={isTableLoading || isDeleting || isGlobalLoading}
+          searchPlaceholder="Search platform users by name or email..."
         />
       </div>
 
       <ConfirmDeleteModal
-        isOpen={isDeleteModalOpen}
-        onClose={closeModal}
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
         onConfirm={handleDeleteConfirm}
-        itemName={modalState.data?.name || "this tenant"}
+        itemName={deleteTarget?.name || deleteTarget?.email || "this platform user"}
         isPending={isDeleting}
       />
 
-      {/* {!settingsTenant && !modalState.isOpen && ( */}
-        {/* <button
-          onClick={() => openModal('TENANT')}
-          className="md:hidden fixed bottom-6 right-6 w-14 h-14 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.3)] z-50 active:scale-90 transition-transform"
-        >
-          <Plus size={24} strokeWidth={2.5} />
-        </button> */}
-      {/* )} */}
-
-      <TenantDetail 
-        isOpen={modalState.isOpen && modalState.type === 'TENANT_DETAILS'}
-        onClose={closeModal}
-        id={modalState.data?.id}
+      <button
+        type="button"
+        onClick={handleCreate}
+        aria-label="Add platform user"
+        disabled={!(canManageUsers || canModule("platform_users", "create"))}
+        className="fixed bottom-6 right-6 z-50 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg active:scale-90 disabled:hidden md:hidden"
+      >
+        <Plus size={24} strokeWidth={2.5} />
+      </button>
+      <ManagePlateformUser
+        isOpen={Boolean(formUser)}
+        onClose={() => setFormUser(null)}
+        userId={formUser?.mode === "create" ? null : formUser?.id}
       />
-      {/* <TenantSetting
-        isOpen={modalState.isOpen && modalState.type === 'TENANT_SETTING'}
-        onClose={closeModal}
-        data={modalState.data}
-      /> */}
+      <ManageSuperUserInvitation
+        isOpen={isInvitationOpen}
+        onClose={() => setIsInvitationOpen(false)}
+      />
+      <PlateformUserDetail
+        isOpen={Boolean(detailUser)}
+        onClose={() => setDetailUser(null)}
+        userId={detailUser?.id}
+      />
+      {overrideUser && (
+        <ManagePlatformUserOverrides
+          key={overrideUser.id}
+          isOpen
+          onClose={() => setOverrideUser(null)}
+          user={overrideUser}
+        />
+      )}
     </div>
   );
 };

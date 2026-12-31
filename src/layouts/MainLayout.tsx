@@ -10,6 +10,8 @@ import EmailConfigurationsModal from '@/pages/emailConfigurations/EmailConfigura
 import usePushNotifications from '../hooks/usePushNotifications';
 import ViewAsBanner from '@/components/workspace/ViewAsBanner';
 import CallProvider from '@/components/chatSection/call/CallProvider';
+import ManagePlateformPermission from '@/pages/plateformManagement/permissions/ManagePlateformPermission';
+import ManagePlateformRole from '@/pages/plateformManagement/roles/ManagePlateformRole';
 
 
 const MainLayout = () => {
@@ -36,6 +38,8 @@ const MainLayout = () => {
         <ManageTenantModal />
         <ManageRoleModal />
         <ProductsModal />
+        <ManagePlateformRole />
+        <ManagePlateformPermission />
         <ManageEmailTemplateModal />
         <EmailConfigurationsModal />
 

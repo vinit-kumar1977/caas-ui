@@ -25,7 +25,7 @@ export const taskFormFields = [
     type: "text",
     placeholder: "e.g., Implement Authentication API",
     required: true,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "projectId",
@@ -34,7 +34,7 @@ export const taskFormFields = [
     placeholder: "Select project",
     required: true,
     options: [], 
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "ownerId",
@@ -43,7 +43,7 @@ export const taskFormFields = [
     placeholder: "Select task owner",
     required: false,
     options: [], 
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "vendorId",
@@ -52,7 +52,7 @@ export const taskFormFields = [
     placeholder: "Select vendor",
     required: false,
     options: [], 
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "assigneeIds",
@@ -63,7 +63,7 @@ export const taskFormFields = [
     placeholder: "Select assignees",
     required: false,
     options: [], 
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "priority",
@@ -72,7 +72,7 @@ export const taskFormFields = [
     placeholder: "Select priority",
     required: false,
     options: taskPriorityOptions,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "status",
@@ -81,7 +81,7 @@ export const taskFormFields = [
     placeholder: "Select status",
     required: false,
     options: taskStatusOptions,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "completionPercentage",
@@ -90,7 +90,7 @@ export const taskFormFields = [
     placeholder: "Select percentage",
     required: false,
     options: completionPercentageOptions,
-    colSpan: "col-span-12 md:col-span-6 lg:col-span-4",
+    colSpan: "col-span-12",
   },
   {
     name: "startDate",
@@ -98,7 +98,7 @@ export const taskFormFields = [
     type: "date",
     placeholder: "Select start date",
     required: false,
-    colSpan: "col-span-12 md:col-span-6",
+    colSpan: "col-span-12",
   },
   {
     name: "endDate",
@@ -106,7 +106,7 @@ export const taskFormFields = [
     type: "date",
     placeholder: "Select end date",
     required: false,
-    colSpan: "col-span-12 md:col-span-6",
+    colSpan: "col-span-12",
   },
   {
     name: "description",

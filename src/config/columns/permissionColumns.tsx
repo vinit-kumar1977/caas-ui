@@ -165,6 +165,23 @@ const AccessPoliciesPopup = ({ permission }) => {
 
 export const permissionColumns = (onAction, { canPerformOnRecord } = {}) => [
   {
+    id: "actions",
+    header: "Actions",
+    enableSorting: false,
+    cell: ({ row }) => (
+      <ActionColumn
+        record={row.original}
+        resource="permission"
+        onAction={onAction}
+        canPerformOnRecord={canPerformOnRecord}
+        actions={[
+          "edit",
+          "delete",
+        ]}
+      />
+    ),
+  },
+  {
     accessorKey: "name",
     header: "Permission Name",
     filterFn: true,
@@ -204,21 +221,4 @@ export const permissionColumns = (onAction, { canPerformOnRecord } = {}) => [
     canPerformOnRecord,
     moduleName: "permission",
   }),
-  {
-    id: "actions",
-    header: "Actions",
-    enableSorting: false,
-    cell: ({ row }) => (
-      <ActionColumn
-        record={row.original}
-        resource="permission"
-        onAction={onAction}
-        canPerformOnRecord={canPerformOnRecord}
-        actions={[
-          "edit",
-          "delete",
-        ]}
-      />
-    ),
-  },
 ];

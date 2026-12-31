@@ -75,7 +75,7 @@ const InputSec = ({
 
   const isPassword = type === "password";
   const finalType = isPassword ? showPassword ? "text" : "password" : type;
-  const isFieldDisabled = disabled || readOnly;
+  const isFieldLocked = disabled || readOnly;
 
   const {
     source = "static",
@@ -245,7 +245,7 @@ const InputSec = ({
                 autoComplete="off"
                 {...field}
                 value={field.value ?? ""}
-                disabled={isFieldDisabled}
+                disabled={disabled}
                 readOnly={readOnly}
                 maxLength={maxLength}
                 min={type === "number" && !allowDecimal ? "0" : undefined}
@@ -267,11 +267,12 @@ const InputSec = ({
                 }
                 step={allowDecimal ? "any" : undefined}
                 onFocus={() => {
-                  if (searchable) {
+                  if (searchable && !isFieldLocked) {
                     setShowSuggestions(true);
                   }
                 }}
                 onChange={(e) => {
+                  if (isFieldLocked) return;
                   let value = e.target.value;
 
                   if (digitsOnly) {
@@ -296,7 +297,7 @@ const InputSec = ({
 
                   field.onChange(value);
 
-                  if (searchable) {
+                  if (searchable && !isFieldLocked) {
                     setShowSuggestions(true);
                     setSelectedSuggestion(null);
                   }
@@ -304,7 +305,7 @@ const InputSec = ({
                 onBlur={(e) => {
                   field.onBlur();
 
-                  if (trim) {
+                  if (trim && !isFieldLocked) {
                     const value = e.target.value.trim();
 
                     if (value !== e.target.value) {
@@ -334,6 +335,10 @@ const InputSec = ({
                   }
                 }}
                 onPaste={(e) => {
+                  if (isFieldLocked) {
+                    e.preventDefault();
+                    return;
+                  }
                   if (digitsOnly) {
                     e.preventDefault();
 
@@ -371,16 +376,13 @@ const InputSec = ({
                   }
                 }}
                 className={`pr-10 h-7 min-h-7 py-0 px-1 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none text-[9px] placeholder:text-muted-foreground bg-background text-foreground border-input focus-visible:ring-ring
-                  ${
-                    isFieldDisabled
-                      ? "!cursor-not-allowed !bg-pink-100 !text-gray-800 !opacity-100"
-                      : ""
-                  }
+                  ${disabled ? "!cursor-not-allowed !bg-pink-100 !text-gray-800 !opacity-100" : ""}
+                  ${readOnly ? "cursor-text !bg-muted/50 !text-foreground" : ""}
                   ${Icon ? "pl-8" : ""}`}
               />
 
               {/* Generic suggestion dropdown */}
-              {searchable && showSuggestions && !isFieldDisabled && inputValue && (
+              {searchable && showSuggestions && !isFieldLocked && inputValue && (
                 <div className="absolute left-0 right-0 top-full z-[100] mt-0.5 max-h-[240px] overflow-y-auto rounded border border-border bg-popover shadow-lg">
                   {loadingSuggestions && (
                     <div className="flex min-h-[120px] items-center justify-center gap-2 text-xs text-muted-foreground">
@@ -455,11 +457,11 @@ const InputSec = ({
                   </div>
                 )}
 
-              {isFieldDisabled && (
+              {disabled && (
                 <div className="absolute inset-0 z-10 cursor-not-allowed" />
               )}
 
-              {isFieldDisabled && (
+              {disabled && (
                 <span className="pointer-events-none absolute top-full mt-0 right-0 z-50 w-max rounded bg-gray-800 px-2 py-1 text-[9px] text-white opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-100">
                   YOU CAN'T EDIT THIS FIELD
                 </span>
@@ -469,7 +471,7 @@ const InputSec = ({
                 <div
                   className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-muted-foreground hover:text-foreground transition-colors z-20"
                   onClick={() =>
-                    !isFieldDisabled &&
+                    !isFieldLocked &&
                     setShowPassword((prev) => !prev)
                   }
                 >

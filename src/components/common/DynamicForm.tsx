@@ -458,7 +458,14 @@ export default function DynamicForm({
         //   />
         // );
       default:
-        return <InputSec key={field.name} {...commonProps} control={form.control} />;
+        return (
+          <InputSec
+            key={field.name}
+            {...commonProps}
+            disabled={isDisabled}
+            control={form.control}
+          />
+        );
     }
   };
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { format, isValid, parseISO } from "date-fns";
-import { ArrowDown, ArrowRight, ArrowUp, Check, Copy, Download, FileSearch, FilterX, Loader2, Search, X } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, CalendarDays, Check, Copy, Download, FileSearch, FilterX, Loader2, Search, ShieldCheck, X } from "lucide-react";
 import Selection from "@/components/common/Selection";
 import { useQueries } from "@tanstack/react-query";
 import api from "@/services/api";
@@ -25,9 +25,6 @@ const pickValue = (v) => {
   const out = x && typeof x === "object" ? x.value : x;
   return out === undefined || out === null ? "" : String(out);
 };
-
-const SEL_WRAP =
-  "[&_button]:!h-7 [&_button]:!min-h-7 [&_[role=combobox]]:!h-7 [&_[role=combobox]]:!min-h-7 [&_[role=combobox]]:!text-[12px] [&_button]:!text-[12px] [&>div]:w-full";
 
 const endpointForField = (key = "", log = {}) => {
   const k = key.toLowerCase();
@@ -321,14 +318,17 @@ const DetailSheet = ({ log, userNameMap, idNameMap, onClose }) => {
         onClick={onClose}
       />
       <aside
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="activity-detail-title"
         className={`absolute right-0 top-0 flex h-full w-full max-w-xl flex-col bg-background shadow-2xl transition-transform duration-300 ease-out ${visible ? "translate-x-0" : "translate-x-full"}`}
       >
-        <header className="flex items-start justify-between gap-4 border-b border-border px-2 py-1">
+        <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
           <div className="min-w-0">
-            <h6 className="mt-0 text-[12px] font-semibold text-foreground">
+            <h2 id="activity-detail-title" className="mt-0 text-lg font-semibold tracking-tight text-foreground">
               {getModuleLabel(current.module)} {affected.isName ? `· ${affected.text}` : ""}
-            </h6>
-            <p className="mt-0 text-[10px] text-muted-foreground">{d ? format(d, "dd MMM yyyy, HH:mm:ss") : "-"}</p>
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">{d ? format(d, "dd MMM yyyy, HH:mm:ss") : "-"}</p>
           </div>
           <button
             type="button"
@@ -340,8 +340,8 @@ const DetailSheet = ({ log, userNameMap, idNameMap, onClose }) => {
           </button>
         </header>
 
-        <div className="flex-1 space-y-1.5 overflow-y-auto px-2 py-1">
-          <section className="grid grid-cols-2 gap-x-3 gap-y-3 rounded border border-border bg-card p-2">
+        <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+          <section className="grid grid-cols-1 gap-x-5 gap-y-4 rounded-xl border border-border bg-card p-4 sm:grid-cols-2">
             <InfoItem label="User">
               <UserCell id={current.actorId} name={userNameMap[current.actorId]} />
             </InfoItem>
@@ -354,28 +354,28 @@ const DetailSheet = ({ log, userNameMap, idNameMap, onClose }) => {
           </section>
 
           <section>
-            <h6 className="mb-0 text-[11px] font-semibold text-foreground">
+            <h3 className="mb-2 text-sm font-semibold text-foreground">
               {isCreate ? "Details" : "Changes"} <span className="font-normal text-muted-foreground">({changes.length})</span>
-            </h6>
+            </h3>
             {changes.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-border py-2 text-center text-sm text-muted-foreground">
+              <div className="rounded-xl border border-dashed border-border py-8 text-center text-sm text-muted-foreground">
                 No field changes recorded
               </div>
             ) : (
-              <ul className="divide-y divide-border overflow-hidden rounded border border-border bg-card">
+              <ul className="space-y-2">
                 {changes.map((c) => (
-                  <li key={c.field} className="grid grid-cols-[140px_1fr] items-start gap-4 px-4 py-0.5">
-                    <p className="pt-0.5 text-xs font-medium text-muted-foreground">{humanize(c.field)}</p>
-                    <div className="flex min-w-0 flex-wrap items-center gap-2 text-[13px]">
+                  <li key={c.field} className="rounded-xl border border-border bg-card px-4 py-3">
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{humanize(c.field)}</p>
+                    <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
                       {isCreate ? (
                         <span className="break-words font-medium text-foreground">{prettyValue(c.after, c.field)}</span>
                       ) : (
                         <>
-                          <span className="break-all rounded-md bg-red-50 px-2 py-0.5 text-red-700 line-through decoration-red-300">
+                          <span className="break-all rounded-md bg-red-50 px-2.5 py-1 text-red-700 line-through decoration-red-300 dark:bg-red-950/40 dark:text-red-300">
                             {prettyValue(c.before, c.field)}
                           </span>
-                          <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" />
-                          <span className="break-all rounded-md bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700">
+                          <ArrowRight className="size-4 shrink-0 text-muted-foreground" />
+                          <span className="break-all rounded-md bg-emerald-50 px-2.5 py-1 font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
                             {prettyValue(c.after, c.field)}
                           </span>
                         </>
@@ -388,8 +388,8 @@ const DetailSheet = ({ log, userNameMap, idNameMap, onClose }) => {
           </section>
 
           <section>
-            <h6 className="mb-0 text-[11px] font-semibold text-foreground">Technical details</h6>
-            <div className="divide-y divide-border rounded border border-border bg-card px-2">
+            <h3 className="mb-2 text-sm font-semibold text-foreground">Technical details</h3>
+            <div className="divide-y divide-border rounded-xl border border-border bg-card px-4">
               <IdRow label="Record ID" value={current.entityId} />
               <IdRow label="User ID" value={current.actorId} />
               <IdRow label="Activity ID" value={current.id} />
@@ -402,7 +402,7 @@ const DetailSheet = ({ log, userNameMap, idNameMap, onClose }) => {
   );
 };
 
-const TH = "px-2 py-1 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground";
+const TH = "sticky top-0 z-10 bg-muted/90 px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground backdrop-blur";
 
 const TableSkeleton = () => (
   <tbody>
@@ -441,14 +441,14 @@ const ActivityLogTable = ({ activities = [], userNameMap = {}, idNameMap = {}, s
 
   return (
     <>
-      <div className="overflow-hidden rounded border border-border bg-card shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-[12px]">
-            <thead className="bg-muted/40">
-              <tr>
+          <table className="w-full min-w-[900px] text-sm">
+            <thead>
+              <tr className="border-b border-border">
                 <th className={TH}>
-                  <button type="button" onClick={onToggleSort} className="inline-flex items-center gap-1.5 uppercase hover:text-foreground">
-                    Time <SortIcon className="size-3.5" />
+                  <button type="button" onClick={onToggleSort} className="inline-flex items-center gap-1.5 uppercase transition-colors hover:text-foreground">
+                    Date & time <SortIcon className="size-3.5" />
                   </button>
                 </th>
                 <th className={TH}>User</th>
@@ -468,19 +468,20 @@ const ActivityLogTable = ({ activities = [], userNameMap = {}, idNameMap = {}, s
                   return (
                     <tr
                       key={log.id}
-                      className={`border-t border-border/60 transition-colors duration-700 ${fresh.has(log.id) ? "bg-primary/10" : "hover:bg-muted/30"}`}
+                      className={`border-t border-border/60 transition-colors duration-700 ${fresh.has(log.id) ? "bg-primary/10" : "hover:bg-muted/40"}`}
                     >
-                      <td className="whitespace-nowrap px-2 py-2">
-                          <div className="font-normal text-[11px]">{d ? format(d, "dd MMM yyyy")+', '+format(d, "HH:mm:ss") : "-"}</div>
+                      <td className="whitespace-nowrap px-5 py-4">
+                          <div className="font-medium text-foreground">{d ? format(d, "dd MMM yyyy") : "-"}</div>
+                          <div className="mt-0.5 text-xs text-muted-foreground">{d ? format(d, "HH:mm:ss") : ""}</div>
                       </td>
-                      <td className="max-w-[220px] px-2 py-2">
+                      <td className="max-w-[220px] px-5 py-4">
                         <UserCell id={log.actorId} name={userNameMap[log.actorId]} />
                       </td>
-                      <td className="px-2 py-2">
+                      <td className="px-5 py-4">
                         <ActionBadge action={log.action} />
                       </td>
-                      <td className="whitespace-nowrap px-2 py-2 text-foreground">{getModuleLabel(log.module)}</td>
-                      <td className="max-w-[300px] px-2 py-2">
+                      <td className="whitespace-nowrap px-5 py-4 font-medium text-foreground">{getModuleLabel(log.module)}</td>
+                      <td className="max-w-[300px] px-5 py-4">
                         <div className="flex items-center gap-1">
                           <div className="min-w-0">
                             <div
@@ -493,11 +494,12 @@ const ActivityLogTable = ({ activities = [], userNameMap = {}, idNameMap = {}, s
                           {log.entityId && <CopyId value={log.entityId} />}
                         </div>
                       </td>
-                      <td className="px-2 py-2 text-right">
+                      <td className="px-5 py-4 text-right">
                         <button
                           type="button"
                           onClick={() => setSelected(log)}
-                          className="inline-flex items-center gap-1 rounded px-2 py-1 font-medium text-primary transition-colors hover:bg-primary/10"
+                          className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
+                          aria-label={`View details for ${getModuleLabel(log.module)} activity`}
                         >
                           View <ArrowRight className="size-3" />
                         </button>
@@ -536,6 +538,12 @@ const ActivityLogs = () => {
   const setRange = (start, end) => {
     if (!start && !end) return handleFilterChange("createdAt", "");
     handleFilterChange("createdAt", `${start || end},${end || start}`);
+  };
+  const setPresetRange = (days) => {
+    if (!days) return setRange("", "");
+    const start = new Date();
+    start.setDate(start.getDate() - (days - 1));
+    setRange(format(start, "yyyy-MM-dd"), today);
   };
 
   const {
@@ -726,118 +734,160 @@ const ActivityLogs = () => {
   };
 
   const hasFilters = Object.values(filters).some((v) => v !== "" && v !== null && v !== undefined) || Boolean(affectedValue);
-  const control = "h-7 w-full rounded border border-input bg-background px-1 text-[12px] text-foreground focus:outline-none focus:ring-1 focus:ring-primary";
-  const label = "mb-0 block text-[10px] font-medium text-muted-foreground";
+  const control = "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground transition-colors focus:outline-none focus:ring-2 focus:ring-primary/30";
+  const label = "mb-1.5 block text-xs font-medium text-muted-foreground";
 
   return (
-    <div ref={scrollRef} onScroll={handleScroll} className="relative z-0 h-[calc(100vh-60px)] overflow-y-auto bg-background px-4 pb-10 md:px-8">
-      <div className="mx-auto max-w-[1400px]">
-        <div className="flex flex-wrap items-start justify-between gap-2 pb-2 pt-1">
-          <div>
-            <div className="flex items-center gap-1.5">
-              <h6 className="text-[12px] font-semibold tracking-tight text-foreground">Audit logs</h6>
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-1 py-0 text-[10px] font-medium text-emerald-700">
+    <div ref={scrollRef} onScroll={handleScroll} className="relative z-0 h-full overflow-y-auto bg-muted/30 px-4 py-6 md:px-8 md:py-8">
+      <div className="mx-auto max-w-[1440px] space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <div className="hidden size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary sm:flex">
+              <ShieldCheck className="size-6" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground">Audit log</h1>
+                <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300">
                 <span className="relative flex size-1.5">
                   <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
                 </span>
-                Live
-              </span>
+                  Live
+                </span>
+              </div>
+              <p className="mt-1 text-sm text-muted-foreground">Review account activity and changes across your workspace.</p>
             </div>
-            <p className="text-[10px] text-muted-foreground">Every change and sign-in across the system, updated in real time.</p>
           </div>
           <button
             onClick={handleDownloadCsv}
             disabled={isExporting || activities.length === 0}
-            className="flex h-6 items-center gap-1 rounded bg-primary px-2 text-[10px] font-medium text-primary-foreground shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isExporting ? <Loader2 className="size-3 animate-spin" /> : <Download className="size-3" />}
-            Download CSV
+            {isExporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
+            Export CSV
           </button>
         </div>
 
-        {/* Filters */}
-        <div className="mb-1 rounded border border-border bg-card p-1 shadow-sm">
-          <div className="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-6">
-            <div>
-              <label className={label}>Start date</label>
-              <input type="date" max={endDate || today} value={startDate || ""} onChange={(e) => setRange(e.target.value, endDate)} className={control} />
+        <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
+            <div className="flex items-center gap-2">
+              <CalendarDays className="size-4 text-muted-foreground" />
+              <h2 className="text-sm font-semibold text-foreground">Filter activity</h2>
             </div>
-            <div>
-              <label className={label}>End date</label>
-              <input type="date" min={startDate || undefined} max={today} value={endDate || ""} onChange={(e) => setRange(startDate, e.target.value)} className={control} />
-            </div>
-            <div>
-              <label className={label}>Type</label>
-              <div className={SEL_WRAP}>
-                <Selection
-                  options={ACTIVITY_MODULE_OPTIONS}
-                  placeholder="All types"
-                  isMulti={false}
-                  selected={filters.module || ""}
-                  setSelected={(val) => handleFilterChange("module", pickValue(val))}
-                />
-              </div>
-            </div>
-            <div>
-              <label className={label}>Action</label>
-              <div className={SEL_WRAP}>
-                <Selection
-                  options={ACTIVITY_ACTION_OPTIONS}
-                  placeholder="All actions"
-                  isMulti={false}
-                  selected={filters.action || ""}
-                  setSelected={(val) => handleFilterChange("action", pickValue(val))}
-                />
-              </div>
-            </div>
-            <div>
-              <label className={label}>User</label>
-              <div className={SEL_WRAP}>
-                <Selection
-                  options={userOptions}
-                  placeholder="All users"
-                  isMulti={false}
-                  selected={filters.actorId || ""}
-                  setSelected={(val) => handleFilterChange("actorId", pickValue(val))}
-                  isLoading={isLoadingUsers || isFetchingUsers}
-                  onSearch={handleUserSearch}
-                  onBottomScroll={hasMoreUsers ? loadMoreUsers : undefined}
-                />
-              </div>
-            </div>
-            <div>
-              <label className={label}>Affected record</label>
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-1 top-1/2 size-3 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  type="text"
-                  value={affectedValue}
-                  onChange={(e) => setAffectedValue(e.target.value)}
-                  placeholder="Name or ID"
-                  className="h-7 w-full rounded border border-input bg-background px-1 text-[10px] text-foreground focus:outline-none focus:ring-1 focus:ring-primary pl-5"
-                />
-              </div>
-            </div>
-          </div>
-          {hasFilters && (
-            <div className="mt-0.5 flex justify-end border-t border-border pt-0">
+            {hasFilters && (
               <button
+                type="button"
                 onClick={() => {
                   clearFilters();
                   setAffectedValue("");
                 }}
-                className="flex items-center gap-1 rounded px-1 py-1.5 text-[10px] font-medium text-red-600 transition-colors hover:bg-red-50"
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
-                <FilterX className="size-2.5" /> Clear filters
+                <FilterX className="size-3.5" /> Clear all
               </button>
+            )}
+          </div>
+          <div className="space-y-4 p-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mr-1 text-xs font-medium text-muted-foreground">Quick range</span>
+              {[
+                { label: "Today", days: 1 },
+                { label: "7 days", days: 7 },
+                { label: "30 days", days: 30 },
+                { label: "All time", days: 0 },
+              ].map(({ label: rangeLabel, days }) => {
+                const rangeStart = days ? new Date() : null;
+                if (rangeStart) rangeStart.setDate(rangeStart.getDate() - (days - 1));
+                const isSelected = days && rangeStart
+                  ? startDate === format(rangeStart, "yyyy-MM-dd") && endDate === today
+                  : !startDate && !endDate;
+                return (
+                  <button
+                    key={rangeLabel}
+                    type="button"
+                    onClick={() => setPresetRange(days)}
+                    aria-pressed={isSelected}
+                    className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                      isSelected
+                        ? "border-primary/30 bg-primary/10 text-primary"
+                        : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+                    }`}
+                  >
+                    {rangeLabel}
+                  </button>
+                );
+              })}
             </div>
-          )}
-        </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
+              <div>
+                <label htmlFor="activity-start-date" className={label}>Start date</label>
+                <input id="activity-start-date" type="date" max={endDate || today} value={startDate || ""} onChange={(e) => setRange(e.target.value, endDate)} className={control} />
+              </div>
+              <div>
+                <label htmlFor="activity-end-date" className={label}>End date</label>
+                <input id="activity-end-date" type="date" min={startDate || undefined} max={today} value={endDate || ""} onChange={(e) => setRange(startDate, e.target.value)} className={control} />
+              </div>
+              <div>
+                <label className={label}>Type</label>
+                <div className="[&_button]:!h-10 [&_button]:!min-h-10 [&_[role=combobox]]:!h-10 [&_[role=combobox]]:!min-h-10 [&_[role=combobox]]:!text-sm [&_button]:!text-sm [&>div]:w-full">
+                  <Selection
+                    options={ACTIVITY_MODULE_OPTIONS}
+                    placeholder="All types"
+                    isMulti={false}
+                    selected={filters.module || ""}
+                    setSelected={(val) => handleFilterChange("module", pickValue(val))}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className={label}>Action</label>
+                <div className="[&_button]:!h-10 [&_button]:!min-h-10 [&_[role=combobox]]:!h-10 [&_[role=combobox]]:!min-h-10 [&_[role=combobox]]:!text-sm [&_button]:!text-sm [&>div]:w-full">
+                  <Selection
+                    options={ACTIVITY_ACTION_OPTIONS}
+                    placeholder="All actions"
+                    isMulti={false}
+                    selected={filters.action || ""}
+                    setSelected={(val) => handleFilterChange("action", pickValue(val))}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className={label}>User</label>
+                <div className="[&_button]:!h-10 [&_button]:!min-h-10 [&_[role=combobox]]:!h-10 [&_[role=combobox]]:!min-h-10 [&_[role=combobox]]:!text-sm [&_button]:!text-sm [&>div]:w-full">
+                  <Selection
+                    options={userOptions}
+                    placeholder="All users"
+                    isMulti={false}
+                    selected={filters.actorId || ""}
+                    setSelected={(val) => handleFilterChange("actorId", pickValue(val))}
+                    isLoading={isLoadingUsers || isFetchingUsers}
+                    onSearch={handleUserSearch}
+                    onBottomScroll={hasMoreUsers ? loadMoreUsers : undefined}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className={label}>Affected record</label>
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    type="text"
+                    value={affectedValue}
+                    onChange={(e) => setAffectedValue(e.target.value)}
+                    aria-label="Search affected record by name or ID"
+                    placeholder="Search name or ID"
+                    className={`${control} pl-9`}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* Table */}
         {isError ? (
-          <div className="rounded-xl border border-border bg-card py-16 text-center text-sm text-destructive">Failed to load activities.</div>
+          <div className="rounded-2xl border border-border bg-card py-16 text-center text-sm text-destructive">Failed to load activities. Please try again later.</div>
         ) : isLoading && activities.length === 0 ? (
           <ActivityLogTable loading />
         ) : activities.length > 0 ? (
@@ -849,14 +899,14 @@ const ActivityLogs = () => {
             onToggleSort={() => setSortDir((d) => (d === "DESC" ? "ASC" : "DESC"))}
           />
         ) : (
-          <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-border bg-card py-16 text-center">
-            <FileSearch className="size-8 text-muted-foreground" />
+          <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border bg-card py-16 text-center">
+            <FileSearch className="size-9 text-muted-foreground" />
             <p className="text-sm font-medium text-foreground">No activity found</p>
             <p className="text-xs text-muted-foreground">Try a different date range or clear the filters.</p>
           </div>
         )}
 
-        <div className="flex min-h-[40px] w-full items-center justify-between py-4 text-xs text-muted-foreground">
+        <div className="flex min-h-[40px] w-full items-center justify-between px-1 py-2 text-xs text-muted-foreground">
           <span>{activities.length > 0 ? `Showing ${activities.length}${hasNextPage ? "+" : ""} entries` : ""}</span>
           <span>
             {isFetching && activities.length > 0

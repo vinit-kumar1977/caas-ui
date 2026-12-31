@@ -21,6 +21,7 @@ export const projectSchemas = z
   .object({
     name: z
       .string({ required_error: "Project name is required" })
+      .min(1, "Project name is required")
       .min(2, "Project name must be at least 2 characters")
       .max(150, "Project name must not exceed 150 characters"),
 
@@ -55,4 +56,4 @@ export const projectSchemas = z
     }
   });
 
-export default projectSchema;
+export default projectSchemas;

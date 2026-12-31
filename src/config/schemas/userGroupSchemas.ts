@@ -41,4 +41,4 @@ export const addMembersSchema = z.object({
     .min(1, "Select at least one user"),
 });
 
-export default userGroupSchema;
+export default userGroupSchemas;

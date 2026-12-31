@@ -9,6 +9,9 @@ import {
   PLATFORM_USERS,
   PLATFORM_ROLES,
   PLATEFORM_PERMISSIONS,
+  USER,
+  SECURITY_SETTINGS,
+  NOTIFICATION_DISPATCH,
   MODULES,
   FEATURES,
 } from "@/routes/webRoutes";
@@ -30,13 +33,13 @@ export const menuSections = [
         name: "Platform Management",
         icon: LucideIcons.Blocks,
         subItems: [
-          { name: "Role", icon: LucideIcons.UserRoundCog, path: PLATFORM_ROLES, permissionKey: K.ROLE },
-          { name: "Permissions", icon: LucideIcons.KeyRound, path: PLATEFORM_PERMISSIONS, permissionKey: K.TENANT },
-          { name: "Users", icon: LucideIcons.UsersRound, path: PLATFORM_USERS, permissionKey: K.TENANT },
+          { name: "Role", icon: LucideIcons.UserRoundCog, path: PLATFORM_ROLES },
+          { name: "Permissions", icon: LucideIcons.KeyRound, path: PLATEFORM_PERMISSIONS },
+          { name: "Users", icon: LucideIcons.UsersRound, path: PLATFORM_USERS },
           { name: "Modules", icon: LucideIcons.LayoutGrid, path: MODULES, permissionKey: K.TENANT },
           { name: "Features", icon: LucideIcons.Sparkles, path: FEATURES, permissionKey: K.TENANT },
           { name: "Products", icon: LucideIcons.Sparkles, path: PRODUCTS, permissionKey: K.PRODUCT },
-          { name: "Tenants", icon: LucideIcons.Landmark, path: TENANTS, permissionKey: K.TENANT },
+          { name: "Tenants", icon: LucideIcons.Landmark, path: TENANTS },
         ],
       },
       {
@@ -64,7 +67,9 @@ export const menuSections = [
         name: "IAM (Access Management)", icon: LucideIcons.Diamond,
         subItems: [
           // { name: "Companies", icon: LucideIcons.BriefcaseBusiness, path: COMPANY, permissionKey: K.COMPANY },
-          // { name: "Users", icon: LucideIcons.User, path: USER, permissionKey: K.USER },
+          { name: "Users", icon: LucideIcons.User, path: USER, permissionKey: K.USER },
+          { name: "Security", icon: LucideIcons.ShieldCheck, path: SECURITY_SETTINGS },
+          { name: "Notification dispatch", icon: LucideIcons.Send, path: NOTIFICATION_DISPATCH },
           // { name: "Invitations", icon: LucideIcons.MailPlus, path: INVITATIONS, permissionKey: K.INVITATION },
           { name: "Roles", icon: LucideIcons.ShieldCheck, path: ROLE, permissionKey: K.ROLE },
           // { name: "Permissions", icon: LucideIcons.ShieldCheck, path: PERMISSIONS, permissionKey: K.PERMISSION },

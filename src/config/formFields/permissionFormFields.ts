@@ -25,6 +25,7 @@ export const getPermissionFormFields = () => [
     placeholder: "Search and select a module",
     required: true,
     options: staticModuleOptions,
+    colSpan: "col-span-12",
   },
   {
     name: "name",
@@ -33,6 +34,7 @@ export const getPermissionFormFields = () => [
     placeholder: "e.g., Role-Permission Management",
     required: true,
     validations: { maxLength: 150 },
+    colSpan: "col-span-12",
   },
   {
     name: "description",
@@ -40,11 +42,13 @@ export const getPermissionFormFields = () => [
     type: "textarea",
     placeholder: "Describe what this permission controls",
     validations: { maxLength: 255 },
+    colSpan: "col-span-12",
   },
   ...permissionActionOptions.map(({ name, label }) => ({
     name: `actions.${name}`,
     label,
     type: "boolean",
+    colSpan: "col-span-12",
   })),
   // {
   //   name: "status",

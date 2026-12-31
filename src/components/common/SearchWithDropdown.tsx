@@ -96,6 +96,7 @@ const SearchWithDropdown = ({
   searchableField = [],
   debounceDelay = 500,
   searchableMenu = false,
+  maxLength,
 }) => {
   const [searchValue, setSearchValue] = useState(searching?.searchValue || "");
 
@@ -183,6 +184,7 @@ const SearchWithDropdown = ({
             }
             value={searchValue}
             onChange={handleSearch}
+            maxLength={maxLength}
             className="h-full w-full border-0 bg-transparent pl-5 pr-6 text-[11px] leading-none text-slate-800 placeholder:text-slate-400 outline-none focus:border-0 focus:outline-none focus:ring-0"
           />
 

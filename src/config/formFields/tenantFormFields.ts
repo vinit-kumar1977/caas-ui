@@ -4,8 +4,8 @@ export const tenantStatusOptions = [
   { label: "Pending", value: "pending" },
   { label: "Suspended", value: "suspended" },
   { label: "Blocked", value: "blocked" },
-]
- 
+];
+
 export const tenantFormFields = [
   {
     name: "productIds",
@@ -15,6 +15,7 @@ export const tenantFormFields = [
     required: true,
     options: [],
     isMulti: true,
+    colSpan: "col-span-12",
   },
   {
     name: "name",
@@ -22,6 +23,7 @@ export const tenantFormFields = [
     type: "text",
     placeholder: "e.g., Acme Corp",
     required: true,
+    colSpan: "col-span-12",
   },
   {
     name: "email",
@@ -29,6 +31,7 @@ export const tenantFormFields = [
     type: "email",
     placeholder: "admin@acme.com",
     required: true,
+    colSpan: "col-span-12",
   },
   {
     name: "phone",
@@ -38,6 +41,7 @@ export const tenantFormFields = [
     required: false,
     digitsOnly: true,
     maxLength: 10,
+    colSpan: "col-span-12",
   },
   {
     name: "subDomain",
@@ -45,6 +49,7 @@ export const tenantFormFields = [
     type: "text",
     placeholder: "e.g., acme",
     required: true,
+    colSpan: "col-span-12",
   },
   {
     name: "status",
@@ -53,5 +58,6 @@ export const tenantFormFields = [
     placeholder: "Select status",
     required: true,
     options: tenantStatusOptions,
+    colSpan: "col-span-12",
   },
 ];

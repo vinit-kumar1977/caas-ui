@@ -60,7 +60,8 @@ export default function ExportButton({
 
   const effectiveFetchAll = useMemo(() => {
     if (fetchAll) return fetchAll;
-    return null;
+    if (!auto?.endpoint) return null;
+
     return async () => {
       const rows = await fetchAllRows({
         endpoint: auto.endpoint,
@@ -209,7 +210,12 @@ export default function ExportButton({
           if (!err?.unsupported || serverModule) throw err;
           serverUnsupported.add(serverKey);
           // never page from the browser: it means hundreds of API calls
-          if (!fetchAll) throw new Error(`All data export is not available on the server for "${serverKey}". Use "This page".`);
+          if (!fetchAll) {
+            throw new Error(
+              `All data export is not available on the server for "${serverKey}". Use "This page".`,
+              { cause: err },
+            );
+          }
         }
       }
 
@@ -276,7 +282,12 @@ export default function ExportButton({
           if (err?.response?.status !== 404 || serverModule) throw err;
           serverUnsupported.add(serverKey);
           // never page from the browser: it means hundreds of API calls
-          if (!fetchAll) throw new Error(`All data export is not available on the server for "${serverKey}". Use "This page".`);
+          if (!fetchAll) {
+            throw new Error(
+              `All data export is not available on the server for "${serverKey}". Use "This page".`,
+              { cause: err },
+            );
+          }
         }
       }
 
@@ -354,14 +365,14 @@ export default function ExportButton({
           border border-slate-200
           text-slate-600
           hover:bg-slate-50
-          px-2 py-1
+          px-1 py-1
           rounded
           shadow-sm
           transition-all
           shrink-0
         "
       >
-        <PiExportBold size={14} />
+        <PiExportBold size={12} />
       </button>
 
       {/* Export Dropdown */}

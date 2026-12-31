@@ -17,14 +17,16 @@ export const userSchemas = z.object({
   }).min(1, "Please select at least one role"),
 
   name: z.string({
-    required_error: "Name is required",
+    required_error: "Full name is required",
   })
+    .min(1, "Full name is required")
     .min(2, "Name must be at least 2 characters")
     .max(100, "Name must not exceed 100 characters"),
 
   username: z.string({
     required_error: "Username is required",
   })
+    .min(1, "Username is required")
     .min(3, "Username must be at least 3 characters")
     .max(50, "Username must not exceed 50 characters"),
 
@@ -71,4 +73,4 @@ export const userSchemas = z.object({
 })
   .refine((data) => data.password === data.confirmPassword, { message: "Passwords do not match", path: ["confirmPassword"], });
 
-export default userSchema;
+export default userSchemas;

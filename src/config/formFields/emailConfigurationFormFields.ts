@@ -78,6 +78,7 @@ export const emailConfigurationFormFields = ({
       options: tenantOptions,
       isLoading: isTenantLoading,
       ...tenantScrollProps,
+      colSpan: "col-span-12",
     },
     {
       name: "moduleType",
@@ -87,6 +88,7 @@ export const emailConfigurationFormFields = ({
       required: true,
       options: moduleTypeOptions,
       onChange: onModuleTypeChange,
+      colSpan: "col-span-12",
     },
     {
       name: "entityType",
@@ -96,6 +98,7 @@ export const emailConfigurationFormFields = ({
       required: true,
       options: entityTypeOptions,
       showIf: isDynamic,
+      colSpan: "col-span-12",
     },
     {
       name: "moduleId",
@@ -107,6 +110,7 @@ export const emailConfigurationFormFields = ({
       isLoading: isModuleLoading,
       onChange: onModuleIdChange,
       ...moduleScrollProps,
+      colSpan: "col-span-12",
     },
     {
       name: "formType",
@@ -116,6 +120,7 @@ export const emailConfigurationFormFields = ({
       required: true,
       options: currentFormTypeOptions,
       onChange: onFormTypeChange,
+      colSpan: "col-span-12",
     },
     {
       name: "formId",
@@ -128,6 +133,7 @@ export const emailConfigurationFormFields = ({
       // a module event has no form
       showIf: (v) => entityOf(v) !== "module",
       ...formScrollProps,
+      colSpan: "col-span-12",
     },
     {
       name: "event",
@@ -136,6 +142,7 @@ export const emailConfigurationFormFields = ({
       placeholder: "Select Event",
       required: true,
       options: currentEventOptions,
+      colSpan: "col-span-12",
     },
 
     // ---- watch one field (field change) / condition on that field
@@ -149,6 +156,7 @@ export const emailConfigurationFormFields = ({
       isLoading: selectedEntityType === "record" ? isRecordFieldLoading : false,
       showIf: needsFieldPicker,
       ...(selectedEntityType === "record" ? recordFieldScrollProps : {}),
+      colSpan: "col-span-12",
     },
     {
       name: "eventOperator",
@@ -158,6 +166,7 @@ export const emailConfigurationFormFields = ({
       required: false,
       options: operatorOptions,
       showIf: (v) => !!v?.fieldId,
+      colSpan: "col-span-12",
     },
     {
       name: "conditionValue",
@@ -166,6 +175,7 @@ export const emailConfigurationFormFields = ({
       placeholder: "e.g. published",
       required: false,
       showIf: needsValue,
+      colSpan: "col-span-12",
     },
 
     // ---- recipients
@@ -185,6 +195,7 @@ export const emailConfigurationFormFields = ({
       options: roleOptions,
       isLoading: isRoleLoading,
       ...roleScrollProps,
+      colSpan: "col-span-12",
     },
     {
       name: "recipientUserIds",
@@ -195,6 +206,7 @@ export const emailConfigurationFormFields = ({
       options: userOptions,
       isLoading: isUserLoading,
       ...userScrollProps,
+      colSpan: "col-span-12",
     },
     {
       name: "recipientGroupIds",
@@ -205,6 +217,7 @@ export const emailConfigurationFormFields = ({
       options: groupOptions,
       isLoading: isGroupLoading,
       ...groupScrollProps,
+      colSpan: "col-span-12",
     },
     {
       name: "recipientFields",
@@ -228,6 +241,7 @@ export const emailConfigurationFormFields = ({
       type: "select",
       options: logicOptions,
       showIf: (v) => !!String(v?.conditionRules ?? "").trim(),
+      colSpan: "col-span-12",
     },
 
     {
@@ -239,6 +253,7 @@ export const emailConfigurationFormFields = ({
       options: emailOptions,
       isLoading: isEmailLoading,
       ...emailScrollProps,
+      colSpan: "col-span-12",
     },
     // {
     //   name: "isActive",

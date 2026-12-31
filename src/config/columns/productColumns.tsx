@@ -1,77 +1,79 @@
-import React from "react";
-import { getStatusColumn } from "@/components/common/StatusColumn";
-import Readmore from "@/components/common/Readmore";
-import CopyData from "@/components/common/CopyData";
 import ActionColumn from "@/components/common/ActionColumn";
-import TimeStampColumn from "@/components/common/TimeStampColumn";
+import CopyData from "@/components/common/CopyData";
+import { Badge } from "@/components/ui/badge";
+import { productStatusOptions } from "@/config/formFields/productFormFields";
 
-export const productColumns = (onAction, { canPerformOnRecord }) => [
-  {
-    id: "actions",
-    header: "Actions",
-    enableSorting: false,
-    cell: ({ row }) => (
-      <ActionColumn
-        record={row.original}
-        resource="role"
-        onAction={onAction}
-        canPerformOnRecord={canPerformOnRecord}
-        actions={[
-          "detail",
-          "edit",
-          "delete",
-        ]}
-      />
-    ),
-  },
-  getStatusColumn(onAction, { inactiveValue: "inactive" }),
-  {
-    accessorKey: "code",
-    header: "Product Code",
-    enableSorting: true,
-    filterFn: true,
-    cell: ({ row }) => (
-      <CopyData text={row.original.code}>
-        <span className="text-muted-foreground whitespace-nowrap">
-          {row.original.code}
-        </span>
-      </CopyData>
-    ),
-  },
-  {
-    accessorKey: "name",
-    header: "Product Name",
-    filterFn: true,
-    enableSorting: true,
-    cell: ({ row }) => (
-      <CopyData text={row.original.name}>
-        <span className="text-muted-foreground whitespace-nowrap">
-          {row.original.name}
-        </span>
-      </CopyData>
-    ),
-  },
-  {
-    accessorKey: "description",
-    header: "Description",
-    enableSorting: false,
-    cell: ({ row }) => (
-      <Readmore text={row.original.description} maxWidth={350} className="text-muted-foreground" />
-    ),
-  },
-    ...TimeStampColumn({
-      columns: [
-        {
-          accessorKey: "createdAt",
-          header: "Created At",
-          filterFn: true,
-        },
-        {
-          accessorKey: "updatedAt",
-          header: "Updated At",
-          enableSearching: false,
-          filterFn: true,
-        },
-      ],
-    }),
+export const productColumns = (onAction, { canPerformOnRecord } = {}) => [
+    {
+      id: "actions",
+      header: "Actions",
+      enableSorting: false,
+      cell: ({ row }) => (
+        <ActionColumn
+          record={row.original}
+          resource="products"
+          onAction={onAction}
+          canPerformOnRecord={canPerformOnRecord}
+          actions={[
+            "detail",
+            "edit",
+            "delete",
+            ...(row.original.status === "active" ? ["modules"] : []),
+          ]}
+        />
+      ),
+    },
+    {
+      accessorKey: "status",
+      header: "Status",
+      enableSorting: false,
+      filterFn: true,
+      meta: {
+        fieldType: "select",
+        filterOptions: productStatusOptions,
+      },
+      cell: ({ row }) => (
+        <Badge variant={row.original.status === "active" ? "default" : "outline"} className="capitalize">
+          {row.original.status || "unknown"}
+        </Badge>
+      ),
+    },
+    {
+      accessorKey: "name",
+      header: "Product",
+      enableSorting: true,
+      filterFn: true,
+      cell: ({ row }) => (
+        <div className="min-w-[150px]">
+          <p className="font-semibold text-foreground">{row.original.name}</p>
+        </div>
+      ),
+    },
+    {
+      accessorKey: "code",
+      header: "Code",
+      enableSorting: true,
+      filterFn: true,
+      cell: ({ row }) => (
+        <CopyData text={row.original.code}>
+          <span className="whitespace-nowrap font-mono text-xs text-muted-foreground">{row.original.code}</span>
+        </CopyData>
+      ),
+    },
+    {
+      accessorKey: "subDomain",
+      header: "Subdomain",
+      enableSorting: false,
+      cell: ({ row }) => <span className="font-mono text-xs text-muted-foreground">{row.original.subDomain || "-"}</span>,
+    },
+    {
+      accessorKey: "isPublic",
+      header: "Visibility",
+      enableSorting: true,
+      cell: ({ row }) => (
+        <Badge variant={row.original.isPublic ? "secondary" : "outline"}>
+          {row.original.isPublic ? "Public" : "Private"}
+        </Badge>
+      ),
+    },
 ];

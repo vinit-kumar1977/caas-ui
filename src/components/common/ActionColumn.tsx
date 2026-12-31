@@ -5,6 +5,8 @@ import {
   ShieldCheck,
   Settings,
   Lock,
+  Boxes,
+  Layers3,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -35,6 +37,20 @@ const ActionColumn = ({
     title: "Manage Permissions",
     action: "permissions",
     className: "bg-amber-500 hover:bg-amber-600",
+  },
+  modules: {
+    icon: Boxes,
+    permission: canEditRecord,
+    title: "Map Modules",
+    action: "modules",
+    className: "bg-emerald-600 hover:bg-emerald-700",
+  },
+  features: {
+    icon: Layers3,
+    permission: canEditRecord,
+    title: "Map Features",
+    action: "features",
+    className: "bg-teal-600 hover:bg-teal-700",
   },
   password: {
     icon: Lock,

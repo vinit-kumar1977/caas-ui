@@ -20,8 +20,8 @@ const optionalEnum = (values) =>
 export const taskSchemas = z
   .object({
     name: z
-      .string({ required_error: "Name is required." })
-      .min(1, "Name is required.")
+      .string({ required_error: "Task name is required." })
+      .min(1, "Task name is required.")
       .max(255, "Name must not exceed 255 characters."),
 
     projectId: z
@@ -29,6 +29,7 @@ export const taskSchemas = z
         required_error: "Project is required.",
         invalid_type_error: "Project is required.",
       })
+      .min(1, "Project is required.")
       .uuid("Project ID must be a valid UUID."),
 
     ownerId: clearable,
@@ -70,4 +71,4 @@ export const taskSchemas = z
     }
   });
 
-export default taskSchema;
+export default taskSchemas;

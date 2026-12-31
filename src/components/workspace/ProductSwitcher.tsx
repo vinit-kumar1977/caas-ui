@@ -4,13 +4,15 @@ import {
   Check,
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { setActiveTenant } from "@/redux/slices/authSlice";
 import {
   useInfiniteList,
   INFINITE_SCROLL_CLASS,
 } from "@/hooks/useInfiniteOptions/useInfiniteList";
 import { useQueryClient } from "@tanstack/react-query";
 import { PiDotsNineBold } from "react-icons/pi";
+import { useCreate } from "@/hooks/api";
+import { notify } from "@/components/Notify";
+import { applyTenantContextSwitch } from "@/lib/applyTenantContextSwitch";
 
 const COLORS = [
   "bg-purple-500",
@@ -24,6 +26,13 @@ const COLORS = [
 const ProductSwitcher = ({ styles = "relative" }) => {
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
+  const { mutate: switchTenantContext, isPending: isSwitchingContext } = useCreate(
+    "/auth/switch-context",
+    "tenant-context",
+    "Tenant context",
+    "Tenant context switched",
+    { disableInvalidate: true },
+  );
 
   const { user, activeTenantId } = useSelector((state) => state.auth);
 
@@ -113,22 +122,31 @@ const ProductSwitcher = ({ styles = "relative" }) => {
 
   };
 
-  const handleSelect = (tenantId, tenantName) => {
-    try {
-      if (tenantId && tenantName) {
-        localStorage.setItem("activeTenantName", tenantName);
-      } else {
-        localStorage.removeItem("activeTenantName");
-      }
-    } catch {
-      // Ignore storage errors
+  const handleSelect = (tenantId) => {
+    if (isSwitchingContext || tenantId === activeTenantId) {
+      setIsOpen(false);
+      setIsEditing(false);
+      return;
     }
 
-    dispatch(setActiveTenant(tenantId));
-    setIsOpen(false);
-    setIsEditing(false);
-
-    queryClient.resetQueries();
+    switchTenantContext(
+      { body: { tenantId } },
+      {
+        onSuccess: (response) => {
+          try {
+            const context = applyTenantContextSwitch(response, dispatch);
+            if (context.tenantId !== tenantId) {
+              notify.error("The server returned a different tenant context.");
+            }
+            setIsOpen(false);
+            setIsEditing(false);
+            queryClient.resetQueries();
+          } catch (error) {
+            notify.error(error instanceof Error ? error.message : "Failed to apply the tenant context");
+          }
+        },
+      },
+    );
   };
 
   const activeTenant =
@@ -156,11 +174,13 @@ const ProductSwitcher = ({ styles = "relative" }) => {
         className="relative rounded transition-all duration-200"
       >
         <button
+          type="button"
           onClick={() =>
             isEditing
               ? toggleFavorite(tenant.id)
-              : handleSelect(tenant.id, tenant.name)
+              : handleSelect(tenant.id)
           }
+          disabled={!isEditing && (isSwitchingContext || tenant.status !== "active")}
           title={tenant.name}
           className="flex w-full flex-col items-center justify-center p-0.5"
         >

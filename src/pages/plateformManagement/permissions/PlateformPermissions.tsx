@@ -1,181 +1,172 @@
-import React, { useCallback, useEffect, useMemo } from 'react';
-import { Plus } from 'lucide-react';
-import DataTable from '@/components/common/DataTable';
-import { useListQuery } from '@/hooks/filter/useListQuery';
-import SearchWithDropdown from '@/components/common/SearchWithDropdown';
-import ClearFiltersButton from '@/components/common/ClearFiltersButton';
-import { useCommon } from '@/context/CommonContext';
-import { HOME, PLATEFORM_PERMISSIONS, PLATFORM_ROLES, TENANTS } from '@/routes/webRoutes';
-import ExportButton from '@/components/common/ExportButton';
-import { deriveExportColumns } from '@/services/exportService';
-import ConfirmDeleteModal from '@/components/common/ConfirmDeleteModal';
-import { useFetch, useDelete } from '@/hooks/api';
-import { useOutlet } from 'react-router-dom';
-import { usePagination } from '@/hooks/pagination/usePagination';
-import ImportButton from '@/components/common/ImportButton';
-import { tenantColumns } from '@/config/columns/tenantColumns';
-// import HelpPdfButton from '@/components/helpGuide/HelpPdfButton';
-import { useAccess } from '@/hooks/useAccess';
-import ActionButton from '@/components/common/ActionButton';
-import TenantDetail from '@/pages/tenants/TenantDetail';
-import Button from '@/components/common/Button';
-const TENANT_SEARCH_FIELDS = [
-  { name: 'name', label: 'Name' },
-  { name: 'email', label: 'Email' },
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useOutlet } from "react-router-dom";
+import { Plus } from "lucide-react";
+import ActionButton from "@/components/common/ActionButton";
+import ClearFiltersButton from "@/components/common/ClearFiltersButton";
+import ConfirmDeleteModal from "@/components/common/ConfirmDeleteModal";
+import DataTable from "@/components/common/DataTable";
+import ExportButton from "@/components/common/ExportButton";
+import SearchWithDropdown from "@/components/common/SearchWithDropdown";
+import { notify } from "@/components/Notify";
+import { platformPermissionColumns } from "@/config/columns/platformPermissionColumns";
+import { useCommon } from "@/context/CommonContext";
+import { useDelete, useFetch } from "@/hooks/api";
+import { useListQuery } from "@/hooks/filter/useListQuery";
+import { usePagination } from "@/hooks/pagination/usePagination";
+import { useAccess } from "@/hooks/useAccess";
+import { deriveExportColumns } from "@/services/exportService";
+import { HOME, PLATEFORM_PERMISSIONS } from "@/routes/webRoutes";
+import { getApiErrorMessage, getApiList, getApiPagination } from "../moduleFeatureResponse";
+import PlateformPermissionDetail from "./PlateformPermissionDetail";
+
+const PERMISSION_SEARCH_FIELDS = [
+  { name: "code", label: "Code" },
+  { name: "name", label: "Name" },
+  { name: "resource", label: "Resource" },
+  { name: "action", label: "Action" },
 ];
 
 const PlateformPermissions = () => {
-  const { setBreadcrumbs, openModal, closeModal, modalState, isGlobalLoading, setUpdateId } = useCommon();
+  const { setBreadcrumbs, openModal, setUpdateId, isGlobalLoading } = useCommon();
   const { page, limit, handlePagination } = usePagination(10);
-
-  const list = useListQuery(handlePagination);
-  const { isReady, canModule, canPerformOnRecord } = useAccess();
+  const list = useListQuery(handlePagination, { defaultSearchField: "code" });
+  const { isSuperAdmin } = useAccess();
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [detailPermission, setDetailPermission] = useState(null);
 
   useEffect(() => {
     setBreadcrumbs([
       { href: HOME, label: "Home" },
-      { href: PLATEFORM_PERMISSIONS || '/platform-permissions', label: "Platform Permissions" }
+      { href: PLATEFORM_PERMISSIONS, label: "Platform permissions" },
     ]);
   }, [setBreadcrumbs]);
-  const { data: response, isLoading: isTableLoading } = useFetch(
-    'tenants',
-    null,
-    {
-      page,
-      limit,
-      ...list.params,
-    }
+
+  const {
+    data: response,
+    isLoading: isTableLoading,
+    error: listError,
+    isError: isListError,
+  } = useFetch("platform/permissions", null, { page, limit, ...list.params });
+  useEffect(() => {
+    if (isListError) notify.error(getApiErrorMessage(listError, "Failed to load platform permissions"));
+  }, [isListError, listError]);
+
+  const permissions = getApiList(response, "permissions");
+  const pagination = getApiPagination(response, "permissions");
+  const { mutate: deletePermission, isPending: isDeleting } = useDelete(
+    "platform/permissions",
+    "Platform permission",
   );
-  const tenantData = Array.isArray(response?.data?.tenants)
-    ? response.data.tenants
-    : Array.isArray(response?.data)
-      ? response.data
-      : [];
-  const apiMeta = response?.meta || {};
-  const paginationData = apiMeta.pagination || {};
-  const { mutate: deleteTenant, isPending: isDeleting } = useDelete(
-    'tenants',
-    'Tenant',
-    null,
-    {
-      enableCache: true,
-      cacheListKey: 'tenants',
-      disableInvalidate: true
+
+  const openCreate = () => {
+    setUpdateId(null);
+    openModal("PLATFORM_PERMISSION");
+  };
+  const handleAction = useCallback((actionType, permission) => {
+    if (actionType === "edit") {
+      setUpdateId(permission.id);
+      openModal("PLATFORM_PERMISSION");
+    } else if (actionType === "detail") {
+      setDetailPermission(permission);
+    } else if (actionType === "delete") {
+      setDeleteTarget(permission);
     }
+  }, [openModal, setUpdateId]);
+  const canPerformPermissionAction = useCallback(
+    (_resource, action) => action === "read" || isSuperAdmin,
+    [isSuperAdmin],
   );
-  const handleActionClick = useCallback((actionType, rowData) => {
-    if (actionType === 'edit') {
-      setUpdateId(rowData.id);
-      openModal('TENANT');
-    }else if (actionType === 'password') {
-      openModal('TENANT_PASSWORD', rowData);
-    }else if (actionType === 'detail') {
-      openModal('TENANT_DETAILS', rowData);
-    }else if (actionType === 'delete') {
-      openModal('DELETE_TENANT', rowData);
-    }else if (actionType === 'setting') {
-      openModal('TENANT_SETTING', rowData);
-    }
-  }, [setUpdateId, openModal]);
+
+  const columns = useMemo(
+    () => platformPermissionColumns(handleAction, {
+      canPerformOnRecord: canPerformPermissionAction,
+      isSuperAdmin,
+    }),
+    [handleAction, canPerformPermissionAction, isSuperAdmin],
+  );
+  const exportColumns = useMemo(() => deriveExportColumns(columns), [columns]);
+
   const handleDeleteConfirm = () => {
-    const tenantId = modalState.data?.id;
-    deleteTenant(
-      {
-        endpoint: `/tenants/${tenantId}`,
-        id: tenantId
-      },
-      {
-        onSuccess: () => closeModal()
-      }
+    if (!deleteTarget?.id) return;
+    deletePermission(
+      { endpoint: `/platform/permissions/${deleteTarget.id}`, id: deleteTarget.id },
+      { onSuccess: () => setDeleteTarget(null) },
     );
   };
+
   const meta = {
     pagination: {
-      currentPage: paginationData.currentPage || page,
-      perPage: paginationData.perPage || limit,
-      totalRecord: paginationData.totalRecord || 0,
-      totalPage: paginationData.totalPage || 1,
-      nextPage: paginationData.nextPage || false,
-      prevPage: paginationData.prevPage || false,
+      currentPage: pagination.currentPage || page,
+      perPage: pagination.perPage || limit,
+      totalRecord: pagination.totalRecord || 0,
+      totalPage: pagination.totalPage || 1,
+      nextPage: pagination.nextPage || false,
+      prevPage: pagination.prevPage || false,
     },
     ...list.tableMeta,
-    onPageChange: (newPage) => handlePagination(newPage, null),
-    onLimitChange: (newLimit) => handlePagination(null, newLimit),
+    onPageChange: (nextPage) => handlePagination(nextPage, null),
+    onLimitChange: (nextLimit) => handlePagination(null, nextLimit),
   };
-  const isDeleteModalOpen = modalState.isOpen && modalState.type === 'DELETE_TENANT';
-  const tenantColumn = useMemo(() => tenantColumns(handleActionClick, { canPerformOnRecord }), [handleActionClick, canPerformOnRecord]);
-  const tenantExportColumns = useMemo(() => deriveExportColumns(tenantColumn), [tenantColumn]);
+
   const outlet = useOutlet();
   if (outlet) return outlet;
-  return (
-    <div className="max-w-full px-3 pt-1 relative h-full">
-      <div className="flex flex-row items-center justify-between gap-2 mb-1 w-full">
 
-        <div className="flex-1 min-w-0 md:flex-none">
+  return (
+    <div className="relative h-full max-w-full px-3 pt-1">
+      <div className="mb-1 flex w-full flex-row items-center justify-between gap-2">
+        <div className="min-w-0 flex-1 md:flex-none">
           <SearchWithDropdown
-            searchableField={TENANT_SEARCH_FIELDS}
+            searchableField={PERMISSION_SEARCH_FIELDS}
             searching={list.searching}
             setSearching={list.setSearching}
+            maxLength={200}
           />
         </div>
-
-        <div className="flex items-center justify-end gap-1 shrink-0">
+        <div className="flex shrink-0 items-center justify-end gap-1">
           <ClearFiltersButton count={list.activeFilterCount} onClick={list.clearColumnFilters} />
-
-          {/* <HelpPdfButton /> */}
-          <div className="hidden md:block">
-            <Button onClick={() => openModal('TENANT')}>
-              <Plus size={14} /> Add Permission
-            </Button>
-          </div>
-
-          <ImportButton moduleName="Products" endpoint="products" queryKey="products" />
-
-          <ExportButton
-            moduleName="Products"
-            data={tenantData}
-            columns={tenantExportColumns}
-          />
+          <ExportButton moduleName="Platform permissions" data={permissions} columns={exportColumns} />
+          {isSuperAdmin && (
+            <div className="hidden md:block">
+              <ActionButton onClick={openCreate} title="Add platform permission">
+                <Plus size={14} /> Add permission
+              </ActionButton>
+            </div>
+          )}
         </div>
       </div>
 
-      <div>
-        <DataTable
-          columns={tenantColumn}
-          data={tenantData}
-          meta={meta}
-          isLoading={isTableLoading || isDeleting || isGlobalLoading}
-        />
-      </div>
-
-      <ConfirmDeleteModal
-        isOpen={isDeleteModalOpen}
-        onClose={closeModal}
-        onConfirm={handleDeleteConfirm}
-        itemName={modalState.data?.name || "this tenant"}
-        isPending={isDeleting}
+      <DataTable
+        columns={columns}
+        data={permissions}
+        meta={meta}
+        isLoading={isTableLoading || isDeleting || isGlobalLoading}
+        searchPlaceholder="Search permissions by code, name, resource, or action..."
       />
-
-      {/* {!settingsTenant && !modalState.isOpen && ( */}
-        {/* <button
-          onClick={() => openModal('TENANT')}
-          className="md:hidden fixed bottom-6 right-6 w-14 h-14 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.3)] z-50 active:scale-90 transition-transform"
+      {isSuperAdmin && (
+        <button
+          type="button"
+          onClick={openCreate}
+          aria-label="Add platform permission"
+          className="fixed bottom-6 right-6 z-50 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg active:scale-90 md:hidden"
         >
           <Plus size={24} strokeWidth={2.5} />
-        </button> */}
-      {/* )} */}
+        </button>
+      )}
 
-      <TenantDetail 
-        isOpen={modalState.isOpen && modalState.type === 'TENANT_DETAILS'}
-        onClose={closeModal}
-        id={modalState.data?.id}
+      <PlateformPermissionDetail
+        isOpen={Boolean(detailPermission)}
+        onClose={() => setDetailPermission(null)}
+        permissionId={detailPermission?.id}
       />
-      {/* <TenantSetting
-        isOpen={modalState.isOpen && modalState.type === 'TENANT_SETTING'}
-        onClose={closeModal}
-        data={modalState.data}
-      /> */}
+      <ConfirmDeleteModal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleDeleteConfirm}
+        itemName={deleteTarget?.name || deleteTarget?.code || "this platform permission"}
+        isPending={isDeleting}
+      />
     </div>
   );
 };
+
 export default PlateformPermissions;

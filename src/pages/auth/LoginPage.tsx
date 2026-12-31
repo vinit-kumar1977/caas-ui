@@ -31,6 +31,7 @@ import {
 } from "lucide-react";
 import WebThreads from "@/components/WebThreads";
 import { useSignIn } from "@/features/auth/auth.mutation";
+import { useCreate } from "@/hooks/api";
 import { FORGOT_PASSWORD } from "@/routes/webRoutes";
 
 const COMPANY = "BTS";
@@ -45,7 +46,7 @@ const APP_VERSION = import.meta.env?.VITE_APP_VERSION || "1.0.0";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-const validate = ({ login, password }) => {
+const validate = ({ login, password, mfaCode }, needsMfaCode = false) => {
   const errors = {};
   const v = login.trim();
   if (!v) errors.login = "Enter your email or user ID";
@@ -54,6 +55,9 @@ const validate = ({ login, password }) => {
 
   if (!password) errors.password = "Enter your password";
   else if (password.length < 6) errors.password = "Password must be at least 6 characters";
+  if (needsMfaCode && !/^[A-Za-z0-9]{6,32}$/.test(mfaCode || "")) {
+    errors.mfaCode = "Enter a valid authenticator or recovery code";
+  }
   return errors;
 };
 
@@ -379,8 +383,17 @@ export default function LoginPage() {
     e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
   };
   const { mutate, isPending, error: apiError } = useSignIn();
+  const [emailVerificationRequired, setEmailVerificationRequired] = useState(false);
+  const { mutate: requestEmailVerification, isPending: isRequestingVerification } = useCreate(
+    "/auth/email-verification/request",
+    "email-verification",
+    "Email verification",
+    "If the account needs verification, an email will be sent.",
+    { disableInvalidate: true },
+  );
 
-  const [values, setValues] = useState({ login: "", password: "" });
+  const [values, setValues] = useState({ login: "", password: "", mfaCode: "" });
+  const [needsMfaCode, setNeedsMfaCode] = useState(false);
   const [touched, setTouched] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -428,7 +441,7 @@ export default function LoginPage() {
     }
   }, []);
 
-  const errors = validate(values);
+  const errors = validate(values, needsMfaCode);
   const showError = (name) => (submitted || touched[name]) && errors[name];
 
   const serverMessage =
@@ -465,13 +478,34 @@ export default function LoginPage() {
       {
         email: values.login.trim(),
         password: values.password,
-        productCode:'live_traking'
+        productCode: "live_traking",
+        ...(needsMfaCode ? { mfaCode: values.mfaCode.trim() } : {}),
       },
       {
-        onSuccess: () => setFailed(0),
-        onError: () => {
-          // Never keep a rejected password in memory / on screen
-          setValues((v) => ({ ...v, password: "" }));
+        onSuccess: () => {
+          setFailed(0);
+          setNeedsMfaCode(false);
+        },
+        onError: (error) => {
+          const errorCode =
+            error?.response?.data?.errors?.code ||
+            error?.response?.data?.error?.code ||
+            error?.response?.data?.code;
+          if (errorCode === "MFA_REQUIRED") {
+            setNeedsMfaCode(true);
+            return;
+          }
+          if (errorCode === "EMAIL_VERIFICATION_REQUIRED") {
+            setEmailVerificationRequired(true);
+            return;
+          }
+          if (errorCode === "INVALID_MFA_CODE") {
+            setNeedsMfaCode(true);
+            setValues((v) => ({ ...v, mfaCode: "" }));
+          } else {
+            // Never keep a rejected password in memory or on screen.
+            setValues((v) => ({ ...v, password: "" }));
+          }
           setShowPassword(false);
           const n = failed + 1;
           if (n >= MAX_ATTEMPTS) {
@@ -682,6 +716,17 @@ export default function LoginPage() {
             )}
           </AnimatePresence>
 
+          {emailVerificationRequired && (
+            <button
+              type="button"
+              onClick={() => requestEmailVerification({ body: { email: values.login.trim() } })}
+              disabled={isRequestingVerification || !values.login.trim()}
+              className="mb-4 text-sm font-medium text-violet-300 underline-offset-4 hover:underline disabled:opacity-50"
+            >
+              {isRequestingVerification ? "Sending verification email…" : "Resend verification email"}
+            </button>
+          )}
+
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <motion.div variants={fadeUp}>
               <Field id="email" label="Email" icon={User} error={showError("login")}>
@@ -738,6 +783,29 @@ export default function LoginPage() {
                 <p className="mt-2 text-[13px] font-medium text-amber-400">Caps Lock is on</p>
               )}
             </motion.div>
+
+            {needsMfaCode && (
+              <motion.div variants={fadeUp}>
+                <Field id="mfaCode" label="Authenticator or recovery code" icon={Fingerprint} error={showError("mfaCode")}>
+                  <input
+                    id="mfaCode"
+                    name="mfaCode"
+                    type="text"
+                    autoComplete="one-time-code"
+                    inputMode="numeric"
+                    maxLength={32}
+                    disabled={locked}
+                    placeholder="Enter your code"
+                    value={values.mfaCode}
+                    onChange={handleChange}
+                    onBlur={handleBlur}
+                    aria-invalid={!!showError("mfaCode")}
+                    aria-describedby={showError("mfaCode") ? "mfaCode-error" : undefined}
+                    className={`${inputBase} ${borderFor("mfaCode")} pr-4`}
+                  />
+                </Field>
+              </motion.div>
+            )}
 
             <motion.div variants={fadeUp} className="flex flex-wrap items-center justify-between gap-3 text-sm">
               <label className="flex min-h-[40px] cursor-pointer select-none items-center gap-2.5 text-white/75">
